@@ -59,6 +59,10 @@ The interactive dashboard includes a login screen for access control:
 
 **Live Dashboard:** [https://siteq8.github.io/ics-iot-ot-hardening/gui/](https://siteq8.github.io/ics-iot-ot-hardening/gui/)
 
+### Demo data
+
+The metrics, findings, assets, incidents and scan results in the dashboard are hardcoded samples that only show how the tool works. Every brand, domain and organisation in them is fictional.
+
 ### Dashboard Tabs (11)
 
 | Tab | Description |

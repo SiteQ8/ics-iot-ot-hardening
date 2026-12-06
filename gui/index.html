@@ -76,6 +76,7 @@ nav button.active::after{content:'';position:absolute;bottom:0;left:10%;right:10
   box-shadow:0 0 10px var(--cyan)}
 
 /* Tab panels */
+.demo-note{margin:1rem 0 0;padding:.6rem .9rem;border-left:3px solid var(--amber);border-radius:8px;background:var(--bg2);color:var(--text-dim);font-size:.8rem;line-height:1.5}
 .tab-panel{display:none;animation:fadeIn .4s ease}
 .tab-panel.active{display:block}
 @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -412,6 +413,7 @@ footer a{color:var(--cyan);text-decoration:none}
   <button data-tab="snmp">SNMP</button>
   <button data-tab="settings">Settings</button>
 </nav>
+<p class="demo-note" role="note">Demo data: the results shown here are hardcoded samples that only show how the tool works. Every brand, domain and organisation in them is fictional.</p>
 
 <!-- ===================== OVERVIEW TAB ===================== -->
 <div class="tab-panel active" id="tab-overview">
