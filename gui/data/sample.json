@@ -1,0 +1,523 @@
+{
+ "notice": "Hardcoded sample data for a fictional plant. It shows how the dashboard works and describes no real site.",
+ "assessment": {
+  "site": "Sample water treatment plant (fictional)",
+  "answers": {
+   "SR 1.1": "partial",
+   "SR 1.2": "unmet",
+   "SR 1.3": "met",
+   "SR 1.4": "met",
+   "SR 1.5": "partial",
+   "SR 1.6": "na",
+   "SR 1.7": "met",
+   "SR 1.8": "unmet",
+   "SR 1.9": "unmet",
+   "SR 1.10": "met",
+   "SR 1.11": "partial",
+   "SR 1.12": "met",
+   "SR 1.13": "partial",
+   "SR 2.1": "partial",
+   "SR 2.2": "na",
+   "SR 2.3": "unmet",
+   "SR 2.4": "met",
+   "SR 2.5": "partial",
+   "SR 2.6": "met",
+   "SR 2.7": "unmet",
+   "SR 2.8": "partial",
+   "SR 2.9": "met",
+   "SR 2.10": "unmet",
+   "SR 2.11": "met",
+   "SR 2.12": "partial",
+   "SR 3.1": "unmet",
+   "SR 3.2": "partial",
+   "SR 3.3": "unmet",
+   "SR 3.4": "unmet",
+   "SR 3.5": "partial",
+   "SR 3.6": "met",
+   "SR 3.7": "met",
+   "SR 3.8": "partial",
+   "SR 3.9": "partial",
+   "SR 4.1": "partial",
+   "SR 4.2": "met",
+   "SR 4.3": "partial",
+   "SR 5.1": "met",
+   "SR 5.2": "partial",
+   "SR 5.3": "met",
+   "SR 5.4": "partial",
+   "SR 6.1": "met",
+   "SR 6.2": "unmet",
+   "SR 7.1": "partial",
+   "SR 7.2": "met",
+   "SR 7.3": "met",
+   "SR 7.4": "partial",
+   "SR 7.5": "met",
+   "SR 7.6": "partial",
+   "SR 7.7": "unmet",
+   "SR 7.8": "partial",
+   "OP 1": "partial",
+   "OP 2": "met",
+   "OP 3": "unmet",
+   "OP 4": "unmet",
+   "OP 5": "partial",
+   "OP 6": "met",
+   "OP 7": "met",
+   "OP 8": "met",
+   "OP 9": "unmet",
+   "OP 10": "met"
+  }
+ },
+ "assets": [
+  {
+   "id": "PLC-001",
+   "name": "Main process controller",
+   "type": "PLC",
+   "vendor": "Siemens S7-1500",
+   "level": "L1",
+   "protocol": "S7comm",
+   "port": 102,
+   "address": "10.100.60.22",
+   "status": "online",
+   "firmware": "V2.9.7",
+   "finding": "CPU access protection not set"
+  },
+  {
+   "id": "PLC-002",
+   "name": "Water treatment PLC",
+   "type": "PLC",
+   "vendor": "Allen-Bradley CompactLogix",
+   "level": "L1",
+   "protocol": "EtherNet/IP",
+   "port": 44818,
+   "address": "10.100.60.23",
+   "status": "online",
+   "firmware": "V33.011",
+   "finding": "Key switch left in REMOTE PROGRAM"
+  },
+  {
+   "id": "PLC-003",
+   "name": "Gas compressor controller",
+   "type": "PLC",
+   "vendor": "Schneider M580",
+   "level": "L1",
+   "protocol": "Modbus TCP",
+   "port": 502,
+   "address": "10.100.60.21",
+   "status": "online",
+   "firmware": "V4.10",
+   "finding": null
+  },
+  {
+   "id": "SIS-001",
+   "name": "Safety instrumented system",
+   "type": "SIS",
+   "vendor": "Triconex 3008",
+   "level": "L1",
+   "protocol": "TriStation",
+   "port": 1502,
+   "address": "10.100.60.100",
+   "status": "online",
+   "firmware": "V10.6",
+   "finding": null
+  },
+  {
+   "id": "RTU-001",
+   "name": "Remote terminal unit A",
+   "type": "RTU",
+   "vendor": "GE D400",
+   "level": "L1",
+   "protocol": "DNP3",
+   "port": 20000,
+   "address": "10.100.60.31",
+   "status": "online",
+   "firmware": "V8.1",
+   "finding": null
+  },
+  {
+   "id": "RTU-002",
+   "name": "Substation RTU",
+   "type": "RTU",
+   "vendor": "ABB RTU560",
+   "level": "L1",
+   "protocol": "IEC 60870-5-104",
+   "port": 2404,
+   "address": "10.100.60.32",
+   "status": "offline",
+   "firmware": "V12.3",
+   "finding": "Not reachable since last inventory"
+  },
+  {
+   "id": "DCS-001",
+   "name": "Distributed control system",
+   "type": "DCS",
+   "vendor": "Yokogawa CENTUM VP",
+   "level": "L1",
+   "protocol": "OPC UA",
+   "port": 4840,
+   "address": "10.100.60.200",
+   "status": "online",
+   "firmware": "R6.09",
+   "finding": null
+  },
+  {
+   "id": "DCS-002",
+   "name": "Utilities DCS",
+   "type": "DCS",
+   "vendor": "Emerson DeltaV",
+   "level": "L1",
+   "protocol": "OPC UA",
+   "port": 4840,
+   "address": "10.100.60.50",
+   "status": "online",
+   "firmware": "V14.3",
+   "finding": null
+  },
+  {
+   "id": "HMI-001",
+   "name": "Operator station 1",
+   "type": "HMI",
+   "vendor": "AVEVA InTouch",
+   "level": "L2",
+   "protocol": "OPC UA",
+   "port": 4840,
+   "address": "10.100.50.11",
+   "status": "online",
+   "firmware": "2023 R1",
+   "finding": "OPC UA endpoint allows security mode None"
+  },
+  {
+   "id": "HMI-002",
+   "name": "Operator station 2",
+   "type": "HMI",
+   "vendor": "Ignition",
+   "level": "L2",
+   "protocol": "OPC UA",
+   "port": 4840,
+   "address": "10.100.50.12",
+   "status": "online",
+   "firmware": "8.1.33",
+   "finding": null
+  },
+  {
+   "id": "SW-001",
+   "name": "Industrial switch",
+   "type": "Switch",
+   "vendor": "Hirschmann RS20",
+   "level": "L2",
+   "protocol": "SNMP",
+   "port": 161,
+   "address": "10.100.50.2",
+   "status": "online",
+   "firmware": "9.4.2",
+   "finding": "Telnet enabled, SNMP v2c community public"
+  },
+  {
+   "id": "SW-002",
+   "name": "Cell switch",
+   "type": "Switch",
+   "vendor": "Moxa EDS-516A",
+   "level": "L2",
+   "protocol": "SNMP",
+   "port": 161,
+   "address": "10.100.50.3",
+   "status": "online",
+   "firmware": "V3.10",
+   "finding": "Default administrator password"
+  },
+  {
+   "id": "BMS-001",
+   "name": "Building management controller",
+   "type": "BMS",
+   "vendor": "Johnson Controls",
+   "level": "L2",
+   "protocol": "BACnet/IP",
+   "port": 47808,
+   "address": "10.100.50.60",
+   "status": "online",
+   "firmware": "V4.3",
+   "finding": "BACnet reachable from site operations"
+  },
+  {
+   "id": "EWS-001",
+   "name": "Engineering workstation",
+   "type": "EWS",
+   "vendor": "Siemens TIA Portal",
+   "level": "L3",
+   "protocol": "S7comm",
+   "port": 102,
+   "address": "10.100.40.15",
+   "status": "online",
+   "firmware": "V18",
+   "finding": "Shared local administrator account"
+  },
+  {
+   "id": "SRV-001",
+   "name": "SCADA server",
+   "type": "Server",
+   "vendor": "AVEVA System Platform",
+   "level": "L3",
+   "protocol": "Modbus TCP",
+   "port": 502,
+   "address": "10.100.40.41",
+   "status": "online",
+   "firmware": "2023.1",
+   "finding": "SMBv1 enabled"
+  },
+  {
+   "id": "BRK-001",
+   "name": "MQTT broker",
+   "type": "Broker",
+   "vendor": "Eclipse Mosquitto",
+   "level": "L3",
+   "protocol": "MQTT",
+   "port": 1883,
+   "address": "10.100.40.90",
+   "status": "online",
+   "firmware": "2.0.18",
+   "finding": "Listener on 1883 without TLS"
+  },
+  {
+   "id": "SRV-002",
+   "name": "Historian server",
+   "type": "Historian",
+   "vendor": "AVEVA PI Server",
+   "level": "DMZ",
+   "protocol": "OPC UA",
+   "port": 4840,
+   "address": "10.100.30.50",
+   "status": "online",
+   "firmware": "2023 SP1",
+   "finding": null
+  },
+  {
+   "id": "FW-001",
+   "name": "OT firewall",
+   "type": "Firewall",
+   "vendor": "Palo Alto PA-3260",
+   "level": "DMZ",
+   "protocol": "HTTPS",
+   "port": 443,
+   "address": "10.100.30.1",
+   "status": "online",
+   "firmware": "11.1.2",
+   "finding": null
+  },
+  {
+   "id": "RTR-001",
+   "name": "Industrial router",
+   "type": "Router",
+   "vendor": "Cisco IE-4010",
+   "level": "DMZ",
+   "protocol": "SNMP",
+   "port": 161,
+   "address": "10.100.30.2",
+   "status": "online",
+   "firmware": "17.9.4",
+   "finding": null
+  },
+  {
+   "id": "VFD-001",
+   "name": "Variable frequency drive",
+   "type": "VFD",
+   "vendor": "ABB ACS880",
+   "level": "L0",
+   "protocol": "Modbus TCP",
+   "port": 502,
+   "address": "10.100.70.70",
+   "status": "online",
+   "firmware": "V2.60",
+   "finding": null
+  }
+ ],
+ "incidents": [
+  {
+   "time": "2026-03-09 14:23",
+   "severity": "critical",
+   "title": "Unauthorised Modbus write to PLC-003",
+   "detail": "Function code 6 (write single register) from 10.100.10.57, a host in the enterprise zone that is not an approved master. Dropped at the zone firewall."
+  },
+  {
+   "time": "2026-03-08 09:15",
+   "severity": "critical",
+   "title": "Repeated authentication failures on PLC-001",
+   "detail": "Multiple failed protected access attempts on 10.100.60.22 from EWS-001. Account locked after five attempts."
+  },
+  {
+   "time": "2026-03-07 22:41",
+   "severity": "high",
+   "title": "SMBv1 traffic on the control network",
+   "detail": "SMBv1 session between HMI-001 and SRV-001. The legacy protocol should be disabled under the hardening policy."
+  },
+  {
+   "time": "2026-03-07 11:02",
+   "severity": "high",
+   "title": "Port scan from the enterprise zone",
+   "detail": "SYN scan of ports 502, 2404, 44818 and 47808 from 10.100.10.50 against 10.100.60.0/24."
+  },
+  {
+   "time": "2026-03-06 16:30",
+   "severity": "medium",
+   "title": "BACnet Who-Is from an unknown device",
+   "detail": "Broadcast on the building management subnet from a device missing from the inventory. Rogue device or misconfiguration."
+  },
+  {
+   "time": "2026-03-06 08:12",
+   "severity": "high",
+   "title": "Firmware upload to SW-001 without a change record",
+   "detail": "TFTP firmware transfer to the industrial switch with no matching change approval."
+  },
+  {
+   "time": "2026-03-05 20:45",
+   "severity": "critical",
+   "title": "DNP3 unsolicited response storm",
+   "detail": "RTU-001 is sending unsolicited responses at an excessive rate. Possible denial of service or device fault."
+  },
+  {
+   "time": "2026-03-05 13:22",
+   "severity": "medium",
+   "title": "Expired certificate on the historian",
+   "detail": "The OPC UA endpoint on SRV-002 presents an expired certificate. Clients may refuse to connect."
+  },
+  {
+   "time": "2026-03-04 07:30",
+   "severity": "high",
+   "title": "Remote session to the jump host without a second factor",
+   "detail": "VPN session to the OT jump host from an unrecognised external address. Multi factor authentication was not enforced."
+  },
+  {
+   "time": "2026-03-03 15:18",
+   "severity": "medium",
+   "title": "Time drift above 500 ms on the PLC network",
+   "detail": "Drift between controllers and the SCADA server affects sequence of events records."
+  },
+  {
+   "time": "2026-03-02 10:00",
+   "severity": "low",
+   "title": "Monthly inventory review completed",
+   "detail": "Twenty devices confirmed, nine with open configuration findings."
+  },
+  {
+   "time": "2026-03-01 09:00",
+   "severity": "low",
+   "title": "Quarterly firewall rule review completed",
+   "detail": "Rule review for FW-001 completed. Four stale rules removed."
+  }
+ ],
+ "findings": [
+  {
+   "id": "ICS-001",
+   "text": "Modbus TCP reachable without restriction on the PLC subnet",
+   "severity": "critical",
+   "status": "Open"
+  },
+  {
+   "id": "ICS-002",
+   "text": "Default credentials on a PLC engineering portal",
+   "severity": "critical",
+   "status": "Open"
+  },
+  {
+   "id": "ICS-003",
+   "text": "Unencrypted OPC UA sessions between site operations and site business",
+   "severity": "high",
+   "status": "In progress"
+  },
+  {
+   "id": "ICS-004",
+   "text": "No firmware integrity check on field RTUs",
+   "severity": "high",
+   "status": "In progress"
+  },
+  {
+   "id": "ICS-005",
+   "text": "DNP3 Secure Authentication not enabled",
+   "severity": "high",
+   "status": "Open"
+  },
+  {
+   "id": "ICS-006",
+   "text": "Historian database reachable from the enterprise network",
+   "severity": "medium",
+   "status": "In progress"
+  },
+  {
+   "id": "ICS-007",
+   "text": "HMI workstations on unsupported Windows builds",
+   "severity": "medium",
+   "status": "In progress"
+  },
+  {
+   "id": "ICS-008",
+   "text": "No anomaly detection on basic control and supervisory segments",
+   "severity": "high",
+   "status": "Open"
+  }
+ ],
+ "snmp": {
+  "10.100.60.22": {
+   "name": "PLC-001",
+   "descr": "SIMATIC S7-1500, CPU 1515-2 PN, FW V2.9.7",
+   "contact": "ot-admin@example.com",
+   "location": "Plant A, zone 1",
+   "uptime": "47 d 12 h",
+   "cpu": 23,
+   "memory": 41,
+   "temperature": 52,
+   "interfaces": [
+    [
+     "PROFINET X1",
+     "up",
+     "100 Mbit/s",
+     0
+    ],
+    [
+     "X1 P1",
+     "up",
+     "1 Gbit/s",
+     2
+    ],
+    [
+     "X1 P2",
+     "down",
+     "",
+     0
+    ]
+   ]
+  },
+  "10.100.50.2": {
+   "name": "SW-001",
+   "descr": "Hirschmann RS20 rail switch, 9.4.2",
+   "contact": "net-admin@example.com",
+   "location": "Plant A, zone 2",
+   "uptime": "182 d 5 h",
+   "cpu": 12,
+   "memory": 38,
+   "temperature": 44,
+   "interfaces": [
+    [
+     "Port 1",
+     "up",
+     "100 Mbit/s",
+     0
+    ],
+    [
+     "Port 2",
+     "up",
+     "100 Mbit/s",
+     1
+    ],
+    [
+     "Port 3",
+     "up",
+     "1 Gbit/s",
+     0
+    ],
+    [
+     "Port 4 to 8",
+     "down",
+     "",
+     0
+    ]
+   ]
+  }
+ }
+}
