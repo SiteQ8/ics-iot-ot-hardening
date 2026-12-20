@@ -148,12 +148,109 @@
     out.push('access-list ICS_ZONES extended deny ip any any log');
     return out.join('\n') + '\n';
   }
-  function render(plan, format) {
+  /* names maps "tcp/502" to a protocol name, see portIndex. */
+  function render(plan, format, names) {
     if (format === 'iptables') return renderIptables(plan);
     if (format === 'nftables') return renderNftables(plan);
     if (format === 'asa') return renderAsa(plan);
-    return JSON.stringify({ kind: 'ics-hardening/zone-plan', base: plan.base, zones: plan.zones, conduits: plan.conduits, review: [] }, null, 2) + '\n';
+    return JSON.stringify({ kind: 'ics-hardening/zone-plan', base: plan.base, zones: plan.zones, conduits: plan.conduits, review: review(plan, names || {}) }, null, 2) + '\n';
   }
 
-  return { score: score, crosswalk: crosswalk, defaultPlan: defaultPlan, render: render, PURDUE: PURDUE };
+  function portIndex(protocols) {
+    var index = {};
+    protocols.forEach(function (proto) {
+      proto.ports.forEach(function (p) {
+        var key = p.transport + '/' + p.port;
+        index[key] = key in index ? index[key] + ' / ' + proto.name : proto.name;
+      });
+    });
+    return index;
+  }
+
+  var ORDER = PURDUE.map(function (z) { return z[0]; });
+
+  /* The questions a reviewer would ask of the plan. Subnet overlap is checked
+     by the command line tool only, since the zones here always come from the
+     default split. */
+  function review(plan, names) {
+    var findings = [], it = ['enterprise', 'business'], ot = ORDER.slice(3);
+    plan.conduits.forEach(function (c) {
+      var s = c.from, d = c.to, rs = ORDER.indexOf(s), rd = ORDER.indexOf(d);
+      if (rs >= 0 && rd >= 0) {
+        if ((it.indexOf(s) >= 0 && ot.indexOf(d) >= 0) || (ot.indexOf(s) >= 0 && it.indexOf(d) >= 0)) {
+          findings.push({ severity: 'high', text: 'Conduit ' + s + ' to ' + d + ' bypasses the industrial DMZ.' });
+        } else if (Math.abs(rs - rd) > 1 && s !== 'dmz' && d !== 'dmz' && !(s === 'operations' && d === 'control')) {
+          findings.push({ severity: 'medium', text: 'Conduit ' + s + ' to ' + d + ' skips a Purdue level.' });
+        }
+      }
+      if (s === 'dmz' || d === 'dmz') {
+        c.ports.forEach(function (port) {
+          var name = names[c.proto + '/' + port];
+          if (name && port !== 4840 && port !== 8883) {
+            findings.push({ severity: 'medium', text: name + ' (port ' + port + ') crosses the DMZ between ' + s + ' and ' + d + '. Prefer a broker or OPC UA at this boundary.' });
+          }
+        });
+      }
+    });
+    return findings;
+  }
+
+  /* A conduit as the person typed it, checked the way firewall.load_plan checks it. */
+  function conduit(plan, from, to, proto, portsText, note) {
+    var keys = plan.zones.map(function (z) { return z.key; });
+    if (keys.indexOf(from) < 0 || keys.indexOf(to) < 0) throw new Error('Choose a zone on both sides.');
+    if (from === to) throw new Error('A conduit joins two different zones.');
+    if (proto !== 'tcp' && proto !== 'udp') throw new Error('Protocol is tcp or udp.');
+    var parts = String(portsText).split(/[\s,]+/).filter(Boolean);
+    var ports = parts.map(Number);
+    if (!ports.length || ports.some(function (p, i) { return !/^\d+$/.test(parts[i]) || p < 1 || p > 65535; })) {
+      throw new Error('Give one or more port numbers from 1 to 65535, separated by commas.');
+    }
+    return { from: from, to: to, proto: proto, ports: ports, note: String(note || '').split(/\s+/).filter(Boolean).join(' ') };
+  }
+
+  /* A zones file for `ics-harden network --zones`. */
+  function toYaml(plan) {
+    var q = JSON.stringify;
+    var out = ['# Zone plan exported from the dashboard. Use it with: ics-harden network --zones zones.yml', 'base: ' + plan.base, 'zones:'];
+    plan.zones.forEach(function (z) {
+      out.push('  - {key: ' + z.key + ', level: ' + q(z.level) + ', name: ' + q(z.name) + ', cidr: ' + z.cidr + '}');
+    });
+    out.push('conduits:');
+    plan.conduits.forEach(function (c) {
+      out.push('  - {from: ' + c.from + ', to: ' + c.to + ', proto: ' + c.proto + ', ports: [' + c.ports.join(', ') + '], note: ' + q(c.note) + '}');
+    });
+    return out.join('\n') + '\n';
+  }
+
+  var STATUS_LABEL = { met: 'Met', partial: 'Partial', unmet: 'Not met', na: 'Not applicable', not_assessed: 'Not assessed' };
+  var TOOLING = {
+    'SR 5.1': 'ics-harden network --cidr <base> to draft the zone plan',
+    'SR 5.2': 'ics-harden network --format nftables to generate default deny rules',
+    'SR 6.2': 'ics-monitor --pcap <capture> to review control traffic',
+    'SR 7.6': 'scripts/system-hardening/ for Windows and Linux baselines',
+    'SR 7.7': 'scripts/system-hardening/ to disable unused services',
+    'SR 7.8': 'ics-harden assets --cidr <range> to build the inventory',
+    'SR 2.8': 'scripts/siem/ for forwarding events to a SIEM'
+  };
+  var PROFILE_WEIGHT = { minimal: 3, moderate: 2, strict: 1 };
+
+  /* The work list that `ics-harden harden --assessment` writes. */
+  function hardeningPlan(profile, result, site) {
+    var floor = PROFILE_WEIGHT[profile];
+    var items = result.gaps.filter(function (g) { return g.weight >= floor; });
+    var lines = ['# Hardening plan (' + profile + ' profile)', '',
+      'Open gaps from the assessment of ' + (site || 'the site') + ', weight ' + floor + ' and above.',
+      'Nothing in this plan is applied automatically. Each item needs an owner and a maintenance window.', ''];
+    items.forEach(function (g) {
+      lines.push('- [ ] **' + g.id + ' ' + g.title + '** (weight ' + g.weight + ', ' + STATUS_LABEL[g.status].toLowerCase() + ')  ');
+      lines.push('  ' + g.check);
+      if (TOOLING[g.id]) lines.push('  Tooling: `' + TOOLING[g.id] + '`');
+    });
+    if (!items.length) lines.push('No items at this profile.');
+    return lines.join('\n') + '\n';
+  }
+
+  return { score: score, crosswalk: crosswalk, defaultPlan: defaultPlan, render: render, review: review, portIndex: portIndex,
+           conduit: conduit, toYaml: toYaml, hardeningPlan: hardeningPlan, PURDUE: PURDUE };
 });

@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '3.0.0';
+  var VERSION = '3.1.0';
   var ACCOUNTS = { admin: 'ICS@Secure2025', analyst: 'OT@View2025' };
   var STORE = 'ics-hardening-v3';
   var STATUS = [['met', 'Met'], ['partial', 'Partial'], ['unmet', 'Not met'], ['na', 'N/A']];
@@ -29,13 +29,13 @@
   var DEFAULT_SETTINGS = {
     theme: 'auto', baseCidr: '10.100.0.0/16', timeout: 2, workers: 4, passive: true, classify: true, active: false,
     snmpVersion: 'v3', snmpAuth: 'SHA-256', snmpPriv: 'AES-256', flagOldSnmp: true, flagCommunity: true,
-    cpu: 85, memory: 90, errors: 1, standards: ['iec62443', 'nist800-82', 'nerc-cip', 'mitre-ics', 'cis-v8']
+    cpu: 85, memory: 90, errors: 1, conduits: null, standards: ['iec62443', 'nist800-82', 'nerc-cip', 'mitre-ics', 'cis-v8']
   };
 
-  var data = { catalog: null, protocols: null, sample: null };
+  var data = { catalog: null, protocols: null, sample: null, names: {} };
   var state = {
     role: null, site: '', answers: {}, assets: [], incidents: [], findings: [],
-    own: { assessment: false, assets: false, incidents: false },
+    own: { assessment: false, assets: false, incidents: false }, traffic: null,
     settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
     ui: { standard: 'iec62443', format: 'iptables', incidentFilter: 'all', assetFilter: 'all', open: {} }
   };
@@ -77,7 +77,7 @@
     var keep = { settings: state.settings, own: state.own, ui: { standard: state.ui.standard, format: state.ui.format } };
     if (state.own.assessment) { keep.site = state.site; keep.answers = state.answers; }
     if (state.own.assets) keep.assets = state.assets;
-    if (state.own.incidents) keep.incidents = state.incidents;
+    if (state.own.incidents) { keep.incidents = state.incidents; keep.traffic = state.traffic; }
     try { localStorage.setItem(STORE, JSON.stringify(keep)); } catch (e) { /* private mode: carry on without saving */ }
   }
   function restore() {
@@ -90,13 +90,13 @@
     if (kept.ui) { state.ui.standard = kept.ui.standard || state.ui.standard; state.ui.format = kept.ui.format || state.ui.format; }
     if (kept.own && kept.own.assessment && kept.answers) { state.own.assessment = true; state.site = kept.site || ''; state.answers = kept.answers; }
     if (kept.own && kept.own.assets && kept.assets) { state.own.assets = true; state.assets = kept.assets; }
-    if (kept.own && kept.own.incidents && kept.incidents) { state.own.incidents = true; state.incidents = kept.incidents; }
+    if (kept.own && kept.own.incidents && kept.incidents) { state.own.incidents = true; state.incidents = kept.incidents; state.traffic = kept.traffic || null; }
   }
   function useSample(part) {
     state.own[part] = false;
     if (part === 'assessment') { state.site = data.sample.assessment.site; state.answers = JSON.parse(JSON.stringify(data.sample.assessment.answers)); }
     if (part === 'assets') state.assets = data.sample.assets;
-    if (part === 'incidents') state.incidents = data.sample.incidents;
+    if (part === 'incidents') { state.incidents = data.sample.incidents; state.traffic = null; }
   }
 
   function result() { return ICS.score(data.catalog, state.answers); }
@@ -106,7 +106,11 @@
     return counts;
   }
   function plan() {
-    try { return ICS.defaultPlan(state.settings.baseCidr); } catch (e) { return ICS.defaultPlan(DEFAULT_SETTINGS.baseCidr); }
+    var p;
+    try { p = ICS.defaultPlan(state.settings.baseCidr); } catch (e) { p = ICS.defaultPlan(DEFAULT_SETTINGS.baseCidr); }
+    // Conduits edited on the Network page replace the default set.
+    if (state.settings.conduits) p.conduits = JSON.parse(JSON.stringify(state.settings.conduits));
+    return p;
   }
   function levelOf(address) {
     var zones = plan().zones, parts = String(address).split('.');
@@ -175,7 +179,7 @@
     var html = '<p class="lede">Mark each requirement for the system under consideration. Unanswered items are left out of the score, so a part finished assessment is not flattered or punished.' +
       (ro ? ' You are signed in as analyst, so answers are read only.' : '') + '</p>' +
       '<div class="scorebar"><div class="now"><b id="live-score">' + pct(r.score) + '</b><span class="small" id="live-counts"></span></div><div class="actions">' +
-      '<button class="btn" data-act="export-answers">Export for the command line</button>' +
+      '<button class="btn" data-act="export-answers">Export for the command line</button><button class="btn line" data-act="work-list">Download work list</button>' +
       (ro ? '' : '<button class="btn line" data-act="clear-answers">Clear answers</button><button class="btn line" data-act="sample-answers">Restore sample</button>') +
       '</div></div><label class="field" style="max-width:480px;margin:16px 0"><span>Site name</span><input type="text" id="site" value="' + esc(state.site) + '"' + (ro ? ' disabled' : '') + '></label>';
     data.catalog.groups.forEach(function (group, gi) {
@@ -217,23 +221,40 @@
   };
 
   views.network = function () {
-    var p, error = '';
-    try { p = ICS.defaultPlan(state.settings.baseCidr); } catch (e) { error = e.message; p = plan(); }
-    var rules = ICS.render(p, state.ui.format);
+    var error = '';
+    try { ICS.defaultPlan(state.settings.baseCidr); } catch (e) { error = e.message; }
+    var p = plan(), ro = readOnly(), edited = !!state.settings.conduits;
+    var findings = ICS.review(p, data.names);
+    var rules = ICS.render(p, state.ui.format, data.names);
     var ext = { iptables: 'sh', nftables: 'nft', asa: 'txt', json: 'json' }[state.ui.format];
-    return '<p class="lede">Seven zones on the Purdue reference model with an industrial DMZ. Everything is dropped and logged unless a conduit allows it. The command line tool produces the same output and also accepts a zones file of your own.</p>' +
+    var zoneOptions = p.zones.map(function (z) { return '<option value="' + z.key + '">' + z.level + ' ' + esc(z.name) + '</option>'; }).join('');
+    return '<p class="lede">Seven zones on the Purdue reference model with an industrial DMZ. Everything is dropped and logged unless a conduit allows it. Add or remove conduits to match your plant, and the plan is reviewed as you go.</p>' +
       '<div class="stackv"><section class="panel"><div class="form"><label class="field"><span>Base network</span><input class="mono" type="text" id="cidr" value="' + esc(state.settings.baseCidr) +
       '" spellcheck="false" aria-describedby="cidr-error"></label><label class="field"><span>Rule format</span><select id="format">' +
       [['iptables', 'iptables script'], ['nftables', 'nftables ruleset'], ['asa', 'Cisco ASA access list'], ['json', 'JSON plan']].map(function (f) {
         return '<option value="' + f[0] + '"' + (f[0] === state.ui.format ? ' selected' : '') + '>' + f[1] + '</option>';
-      }).join('') + '</select></label><div class="actions"><button class="btn" data-act="download-rules" data-ext="' + ext + '">Download</button><button class="btn line" data-act="copy-rules">Copy</button></div></div>' +
+      }).join('') + '</select></label><div class="actions"><button class="btn" data-act="download-rules" data-ext="' + ext + '">Download rules</button><button class="btn line" data-act="copy-rules">Copy</button>' +
+      '<button class="btn line" data-act="download-zones">Zones file for the CLI</button></div></div>' +
       '<p class="small" id="cidr-error" role="alert" style="color:var(--a1-text);margin-top:8px">' + esc(error) + '</p></section>' +
-      '<div class="cols even"><section class="panel"><h3>Zones</h3><table class="data"><thead><tr><th>Level</th><th>Zone</th><th>Subnet</th></tr></thead><tbody>' +
+      '<section class="panel"><div class="panel-head"><h3>Plan review</h3><span class="small quiet">' + (edited ? 'Edited plan' : 'Default plan') + '</span></div>' +
+      (findings.length ? findings.map(function (f) {
+        return '<div class="incident" style="grid-template-columns:96px minmax(0,1fr)">' + sev(f.severity) + '<div class="title" style="font-weight:500">' + esc(f.text) + '</div></div>';
+      }).join('') : '<p class="quiet">No conduit bypasses the DMZ, skips a level or carries a fieldbus protocol across the DMZ.</p>') + '</section>' +
+      '<div class="cols"><section class="panel"><div class="panel-head"><h3>Allowed conduits</h3>' +
+      (edited && !ro ? '<button class="linkbtn small" data-act="reset-conduits">Restore the default conduits</button>' : '') + '</div><div class="scroll"><table class="data cards"><thead><tr><th>From</th><th>To</th><th>Service</th><th>Purpose</th>' + (ro ? '' : '<th></th>') + '</tr></thead><tbody>' +
+      p.conduits.map(function (c, i) {
+        return '<tr><td data-label="From">' + c.from + '</td><td data-label="To">' + c.to + '</td><td class="mono" data-label="Service">' + c.proto + '/' + c.ports.join(',') + '</td><td data-label="Purpose">' + esc(c.note) + '</td>' +
+          (ro ? '' : '<td><button class="linkbtn small" data-act="remove-conduit" data-index="' + i + '" aria-label="Remove conduit ' + c.from + ' to ' + c.to + '">Remove</button></td>') + '</tr>';
+      }).join('') + '</tbody></table></div>' +
+      (ro ? '' : '<form class="form" id="conduit-form" style="margin-top:24px"><label class="field"><span>From</span><select id="c-from">' + zoneOptions + '</select></label>' +
+        '<label class="field"><span>To</span><select id="c-to">' + zoneOptions + '</select></label>' +
+        '<label class="field"><span>Protocol</span><select id="c-proto"><option>tcp</option><option>udp</option></select></label>' +
+        '<label class="field"><span>Ports</span><input class="mono" type="text" id="c-ports" placeholder="502, 44818" spellcheck="false"></label>' +
+        '<label class="field"><span>Purpose</span><input type="text" id="c-note"></label>' +
+        '<div class="actions"><button class="btn line" type="submit">Add conduit</button></div></form><p class="small" id="conduit-error" role="alert" style="color:var(--a1-text);margin-top:8px"></p>') +
+      '</section><section class="panel"><h3>Zones</h3><table class="data"><thead><tr><th>Level</th><th>Zone</th><th>Subnet</th></tr></thead><tbody>' +
       p.zones.map(function (z) { return '<tr><td><b>' + z.level + '</b></td><td>' + z.name + '</td><td class="mono">' + z.cidr + '</td></tr>'; }).join('') +
-      '</tbody></table></section><section class="panel"><h3>Allowed conduits</h3><div class="scroll"><table class="data cards"><thead><tr><th>From</th><th>To</th><th>Service</th><th>Purpose</th></tr></thead><tbody>' +
-      p.conduits.map(function (c) {
-        return '<tr><td data-label="From">' + c.from + '</td><td data-label="To">' + c.to + '</td><td class="mono" data-label="Service">' + c.proto + '/' + c.ports.join(',') + '</td><td data-label="Purpose">' + esc(c.note) + '</td></tr>';
-      }).join('') + '</tbody></table></div></section></div>' +
+      '</tbody></table></section></div>' +
       '<section class="panel"><div class="panel-head"><h3>Generated rules</h3><span class="small quiet">Review before use and test in a maintenance window</span></div><pre class="out" id="rules" tabindex="0">' + esc(rules) + '</pre></section></div>';
   };
 
@@ -250,7 +271,14 @@
   views.incidents = function () {
     var f = state.ui.incidentFilter;
     var list = state.incidents.filter(function (i) { return f === 'all' || i.severity === f; });
-    return '<p class="lede">' + (state.own.incidents ? 'Findings from the traffic review you loaded.' : 'A sample timeline. Load the JSON written by <code>ics-monitor --output</code> to see findings from your own capture.') + '</p>' +
+    var t = state.traffic;
+    return '<p class="lede">' + (state.own.incidents ? 'Findings from your own traffic.' : 'A sample timeline. Review a capture here, or load the JSON written by <code>ics-monitor --output</code>.') + '</p>' +
+      '<section class="panel" style="margin-bottom:24px"><div class="panel-head"><h3>Review a capture</h3><span class="small quiet">Read in this browser, never uploaded</span></div>' +
+      '<p class="small">Choose a pcap or pcapng file taken from a span port. Writes, stops, restarts and downloads are listed, with plain text administration protocols and any flow your zone plan does not allow.</p>' +
+      '<div class="actions"><button class="btn" data-act="pick-capture">Choose a capture file</button><input type="file" id="capture" accept=".pcap,.pcapng,.cap" hidden><span class="small quiet" id="capture-status"></span></div>' +
+      (t ? '<div class="tiles" style="margin-top:16px"><div class="tile"><b>' + t.packets + '</b><span>packets</span></div><div class="tile"><b>' + t.duration + ' s</b><span>duration</span></div><div class="tile"><b>' + t.flows + '</b><span>flows</span></div>' +
+        t.protocols.slice(0, 4).map(function (x) { return '<div class="tile"><b>' + x.packets + '</b><span>' + esc(x.protocol) + '</span></div>'; }).join('') + '</div>' : '') +
+      '</section>' +
       '<div class="actions" style="justify-content:space-between;margin-bottom:24px"><div class="filters" role="group" aria-label="Priority">' +
       ['all', 'critical', 'high', 'medium', 'low'].map(function (k) {
         return '<button class="btn line" data-ifilter="' + k + '" aria-pressed="' + (k === f) + '">' + (k === 'all' ? 'All' : k.charAt(0).toUpperCase() + k.slice(1)) + '</button>';
@@ -404,14 +432,36 @@
       state.assets = rows; state.own.assets = true; state.ui.assetFilter = 'all';
       save(); location.hash = '#assets'; render(); toast('Inventory loaded: ' + rows.length + ' services');
     } else if (kind === 'ics-hardening/traffic-review') {
-      state.incidents = (doc.findings || []).map(function (f) {
-        return { time: 'From capture', severity: /^(critical|high|medium|low)$/.test(f.severity) ? f.severity : 'low', title: String(f.text || ''), detail: (f.count || 0) + ' packets, ' + String(f.type || '').replace('-', ' ') };
-      });
-      state.own.incidents = true; state.ui.incidentFilter = 'all';
-      save(); location.hash = '#incidents'; render(); toast('Traffic review loaded: ' + state.incidents.length + ' findings');
+      showTraffic(doc); toast('Traffic review loaded: ' + state.incidents.length + ' findings');
     } else {
       toast('Unrecognised file. Load an assessment, inventory or traffic review written with --output.');
     }
+  }
+
+  function reviewCapture(file) {
+    if (!file) return;
+    if (file.size > 150e6) { toast('That capture is larger than 150 MB. Split it first, or use ics-monitor on the command line.'); return; }
+    $('capture-status').textContent = 'Reading ' + file.name;
+    var reader = new FileReader();
+    reader.onerror = function () { toast('The file could not be read.'); };
+    reader.onload = function () {
+      var review;
+      try { review = ICSTraffic.analyse(ICSTraffic.read(reader.result), data.names, plan()); }
+      catch (err) { $('capture-status').textContent = ''; toast(err.capture ? err.message : 'That file could not be read as a capture.'); return; }
+      showTraffic(review);
+      toast(review.findings.length + ' findings in ' + review.packets + ' packets');
+    };
+    reader.readAsArrayBuffer(file);
+  }
+  function showTraffic(review) {
+    state.incidents = (review.findings || []).map(function (f) {
+      return { time: 'From capture', severity: /^(critical|high|medium|low)$/.test(f.severity) ? f.severity : 'low', title: String(f.text || ''), detail: (f.count || 0) + ' packets, ' + String(f.type || '').replace('-', ' ') };
+    });
+    state.traffic = { packets: Number(review.packets) || 0, duration: Number(review.duration_seconds) || 0, flows: (review.flows || []).length,
+      protocols: (review.protocols || []).slice(0, 6).map(function (x) { return { protocol: String(x.protocol), packets: Number(x.packets) || 0 }; }) };
+    state.own.incidents = true; state.ui.incidentFilter = 'all';
+    save();
+    if (current() === 'incidents') render(); else location.hash = '#incidents';
   }
 
   /* ---------- Shell ---------- */
@@ -486,6 +536,19 @@
     'sample-answers': function () { useSample('assessment'); save(); render(); },
     'sample-assets': function () { useSample('assets'); state.ui.assetFilter = 'all'; save(); render(); },
     'sample-incidents': function () { useSample('incidents'); save(); render(); },
+    'work-list': function () {
+      var r = result();
+      if (!r.gaps.length) { toast('No gaps among the assessed controls, so there is nothing to list.'); return; }
+      download('hardening-plan.md', ICS.hardeningPlan('moderate', r, state.site), 'text/markdown');
+    },
+    'download-zones': function () { download('zones.yml', ICS.toYaml(plan()), 'text/yaml'); },
+    'remove-conduit': function (el) {
+      var list = plan().conduits;
+      list.splice(Number(el.dataset.index), 1);
+      state.settings.conduits = list; save(); render();
+    },
+    'reset-conduits': function () { state.settings.conduits = null; save(); render(); },
+    'pick-capture': function () { $('capture').click(); },
     'download-rules': function (el) { download('ics-zones.' + el.dataset.ext, $('rules').textContent); },
     'copy-rules': function () { copy($('rules').textContent, 'Rules copied'); },
     'copy-cli': function () { copy($('cli').textContent, 'Command copied'); },
@@ -544,9 +607,20 @@
       else if (el.dataset.ifilter) { state.ui.incidentFilter = el.dataset.ifilter; render(); }
       else if (el.dataset.afilter) { state.ui.assetFilter = el.dataset.afilter; render(); }
     });
+    view.addEventListener('submit', function (e) {
+      if (e.target.id !== 'conduit-form') return;
+      e.preventDefault();
+      if (readOnly()) return;
+      var p = plan();
+      try {
+        p.conduits.push(ICS.conduit(p, $('c-from').value, $('c-to').value, $('c-proto').value, $('c-ports').value, $('c-note').value));
+      } catch (err) { $('conduit-error').textContent = err.message; return; }
+      state.settings.conduits = p.conduits; save(); render();
+    });
     view.addEventListener('toggle', function (e) { if (e.target.dataset && e.target.dataset.group) state.ui.open[e.target.dataset.group] = e.target.open; }, true);
     view.addEventListener('change', function (e) {
       var t = e.target;
+      if (t.id === 'capture') { reviewCapture(t.files[0]); return; }
       if (t.type === 'radio' && !readOnly()) { state.answers[t.name] = t.value; state.own.assessment = true; save(); updateScore(); renderNav(); $('source').textContent = 'Your data and sample data'; }
       else if (t.id === 'format') { state.ui.format = t.value; save(); render(); }
       else if (t.id === 'cidr') { state.settings.baseCidr = t.value.trim(); save(); render(); }
@@ -572,9 +646,10 @@
       return fetch(u).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); });
     })).then(function (docs) {
       data.catalog = docs[0]; data.protocols = docs[1]; data.sample = docs[2];
+      data.names = ICS.portIndex(data.protocols.protocols);
       restore(); applyTheme(); wire();
       var wasCompact = compact();
-      function drawHero() { $('hero-map').innerHTML = ICSDiagram.render(data.sample.assets, ICS.defaultPlan(DEFAULT_SETTINGS.baseCidr), { compact: compact() }); }
+      function drawHero() { $('hero-map').innerHTML = ICSDiagram.render(data.sample.assets, ICS.defaultPlan(DEFAULT_SETTINGS.baseCidr), { compact: compact(), notes: true }); }
       drawHero();
       window.addEventListener('resize', function () {
         if (compact() === wasCompact) return;

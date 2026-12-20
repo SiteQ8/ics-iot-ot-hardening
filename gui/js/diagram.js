@@ -76,6 +76,14 @@
       (compact ? '' : '<text class="dg-blocktext" x="' + (bx - 10) + '" y="' + (mid(1) + 4) + '" text-anchor="end">dropped at the DMZ</text>') +
       '</g>');
 
+    // Margin notes, the way an engineer would mark up a drawing. Only on the wide sign in map.
+    if (o.notes && !compact) {
+      out.push('<g class="dg-note"><text x="556" y="72">this one never gets through</text>' +
+        '<path d="M790 62 C 850 26, 915 26, 957 50"/><path d="M945 50l12 1l-5 -11"/></g>');
+      out.push('<g class="dg-note"><text x="512" y="' + (mid(3) + 9) + '">orange border = something to fix</text>' +
+        '<path d="M506 ' + (mid(3) + 4) + ' C 490 ' + (mid(3) + 12) + ', 474 ' + (mid(3) + 10) + ', 456 ' + (mid(3) + 2) + '"/><path d="M466 ' + (mid(3) + 11) + 'l-10 -9l13 -3"/></g>');
+    }
+
     out.push('</svg>');
     return out.join('');
   }
