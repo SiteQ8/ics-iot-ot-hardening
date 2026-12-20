@@ -2,7 +2,7 @@ FROM python:3.12-slim
 
 LABEL maintainer="Ali AlEnezi <site@hotmail.com>"
 LABEL description="ICS/IoT/OT Hardening Framework: Industrial Security Toolkit"
-LABEL version="3.0.0"
+LABEL version="3.1.0"
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     nmap \

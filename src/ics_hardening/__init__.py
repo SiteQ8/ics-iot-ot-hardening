@@ -5,7 +5,7 @@ read only asset identification and offline review of control network
 captures.
 """
 
-__version__ = "3.0.0"
+__version__ = "3.1.0"
 __author__ = "Ali AlEnezi"
 __email__ = "site@hotmail.com"
 __license__ = "MIT"

@@ -66,3 +66,77 @@ def test_no_remote_requests_in_the_dashboard():
         )
         links = [m for m in re.findall(r"""<a [^>]*href=["']https?://""", text)]
         assert len(loads) <= len(links), f"{path.name} loads a remote resource"
+
+
+@node
+def test_capture_review_is_identical(tmp_path):
+    from ics_hardening import traffic
+
+    capture = ROOT / "examples" / "sample-capture.pcap"
+    plan = firewall.default_plan("10.100.0.0/16")
+    expected = traffic.analyse(traffic.read_pcap(capture), plan)
+    script = (
+        f"const ICS=require({json.dumps(str(GUI / 'js' / 'core.js'))});"
+        f"const T=require({json.dumps(str(GUI / 'js' / 'traffic.js'))});"
+        f"const names=ICS.portIndex(require({json.dumps(str(GUI / 'data' / 'protocols.json'))}).protocols);"
+        f"const buf=require('fs').readFileSync({json.dumps(str(capture))});"
+        "const frames=T.read(buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength));"
+        "const plan=ICS.defaultPlan('10.100.0.0/16');"
+        "process.stdout.write(JSON.stringify([T.analyse(frames,names,plan),T.analyse(frames,names,null)]))"
+    )
+    with_plan, without = json.loads(
+        subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
+    )
+    assert with_plan == expected
+    assert without == traffic.analyse(traffic.read_pcap(capture))
+
+
+@node
+def test_edited_plan_round_trips_through_the_zones_file():
+    """A plan edited in the dashboard, exported as YAML and fed to the CLI gives the same rules and review."""
+    names = json.dumps(str(GUI / "data" / "protocols.json"))
+    js = run_js(
+        "(()=>{const p=ICS.defaultPlan('10.100.0.0/16');"
+        f"const names=ICS.portIndex(require({names}).protocols);"
+        "p.conduits.splice(1,2);"
+        "p.conduits.push(ICS.conduit(p,'enterprise','control','tcp','502, 44818','  Legacy  \"report\"  link '));"
+        "p.conduits.push(ICS.conduit(p,'dmz','operations','tcp','502','Historian poll'));"
+        "p.conduits.push(ICS.conduit(p,'supervisory','process','udp','47808',''));"
+        "return {yaml:ICS.toYaml(p),out:['iptables','nftables','asa','json'].map(f=>ICS.render(p,f,names))}})()"
+    )
+    plan = firewall.load_plan(yaml.safe_load(js["yaml"]))
+    assert [firewall.render(plan, f) for f in firewall.FORMATS] == js["out"]
+    severities = [f["severity"] for f in firewall.review(plan)]
+    assert severities == ["high", "medium", "medium"]
+
+
+@node
+@pytest.mark.parametrize(
+    "bad",
+    [
+        ["a", "dmz", "tcp", "1"],
+        ["dmz", "dmz", "tcp", "1"],
+        ["dmz", "control", "icmp", "1"],
+        ["dmz", "control", "tcp", "0"],
+        ["dmz", "control", "tcp", "80,x"],
+        ["dmz", "control", "tcp", ""],
+    ],
+)
+def test_conduit_validation(bad):
+    args = ",".join(json.dumps(a) for a in bad)
+    attempt = f"ICS.conduit(ICS.defaultPlan('10.100.0.0/16'),{args},'')"
+    assert run_js(f"(()=>{{try{{{attempt};return 'ok'}}catch(e){{return 'rejected'}}}})()") == "rejected"
+
+
+@node
+@pytest.mark.parametrize("profile", ["minimal", "moderate", "strict"])
+def test_work_list_is_identical(profile):
+    from ics_hardening import report
+
+    example = yaml.safe_load((ROOT / "examples" / "answers.example.yml").read_text(encoding="utf-8"))
+    answers = assess.normalise(example["answers"])
+    result = assess.score(answers, example["site"])
+    catalog = json.dumps(str(GUI / "data" / "controls.json"))
+    scored = f"ICS.score(require({catalog}), {json.dumps(answers)})"
+    js = run_js(f"ICS.hardeningPlan({json.dumps(profile)}, {scored}, {json.dumps(example['site'])})")
+    assert js == report.hardening_plan(profile, result)

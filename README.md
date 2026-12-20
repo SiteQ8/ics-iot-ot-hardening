@@ -9,7 +9,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-16202b.svg" alt="MIT licence"></a>
   <a href="https://github.com/SiteQ8/ics-iot-ot-hardening/releases"><img src="https://img.shields.io/github/v/release/SiteQ8/ics-iot-ot-hardening?color=1d5fbf&label=release" alt="Latest release"></a>
   <a href="https://github.com/SiteQ8/ics-iot-ot-hardening/actions/workflows/ci.yml"><img src="https://github.com/SiteQ8/ics-iot-ot-hardening/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
-  <img src="https://img.shields.io/badge/python-3.9%20to%203.13-16202b.svg" alt="Python 3.9 to 3.13">
+  <img src="https://img.shields.io/badge/python-3.10%20or%20later-16202b.svg" alt="Python 3.10 or later">
 </p>
 
 A toolkit for people who secure industrial control systems. It scores a plant against IEC 62443-3-3, drafts firewall rules for its Purdue zones, identifies devices with read only probes, and reviews network captures for the operations that matter on a control network: writes, stops, restarts and downloads.
@@ -17,6 +17,8 @@ A toolkit for people who secure industrial control systems. It scores a plant ag
 There are two parts. The command line tools do the work on your network. The dashboard, a static page that runs offline, lets you fill in the assessment and read the results.
 
 **[Open the dashboard](https://siteq8.github.io/ics-iot-ot-hardening/gui/)** (demo sign in: `admin` / `ICS@Secure2025`, or `analyst` / `OT@View2025` for the read only role)
+
+![Sign in page with the plant map](docs/screenshots/signin.png)
 
 ![Overview: incidents by priority, the plant map and the assessment score](docs/screenshots/overview.png)
 
@@ -44,7 +46,7 @@ Control systems do not tolerate careless scanning, so the tools are conservative
 
 ## Install
 
-Python 3.9 or later.
+Python 3.10 or later. CI runs on 3.11, 3.12 and 3.13.
 
 ```bash
 pip install git+https://github.com/SiteQ8/ics-iot-ot-hardening.git
@@ -113,16 +115,16 @@ The dashboard is a static page with no server side and no external requests, fon
 python -m http.server --directory gui 8080
 ```
 
-It opens on sample data for a fictional plant, labelled as such. **Load a report** replaces the sample with the JSON written by `assess`, `assets` or `ics-monitor`. Answers and settings stay in the browser.
+It opens on sample data for a fictional plant, labelled as such. **Load a report** replaces the sample with the JSON written by `assess`, `assets` or `ics-monitor`. You can also review a pcap or pcapng capture directly on the Incidents page: the file is read in the browser and never uploaded. Answers and settings stay in the browser.
 
 | Section | Contents |
 |---|---|
 | Overview | Incidents by priority, a plant map of devices and allowed conduits by Purdue level, assessment score and the largest gaps |
-| Assessment | All 61 controls with live scoring, export for the command line |
+| Assessment | All 61 controls with live scoring, export for the command line, work list as Markdown |
 | Compliance | The assessment regrouped under other publications |
-| Network | Zone plan and firewall rules, identical to the command line output |
+| Network | Zone plan you can edit, a review of the plan as you change it, firewall rules identical to the command line output, zones file export |
 | Protocols | Reference for 12 industrial protocols |
-| Incidents | Sample timeline, or the findings from your traffic review |
+| Incidents | Capture review in the browser, sample timeline, or the findings from `ics-monitor` |
 | Assets | Sample inventory, or your own, with CSV export |
 | Discovery, Scanner | Sample runs, and the exact command to run on your network |
 | SNMP | Version and community string checks against your policy |
@@ -146,7 +148,7 @@ The display follows high performance HMI practice. Normal conditions are grey, c
 
 ### About the demo data and the sign in
 
-Every metric, device, finding and incident shown before you load a report is a hardcoded sample that only shows how the tool works. The plant is fictional. The sign in demonstrates the admin and read only roles on a static page. It is not access control, so do not rely on it to protect anything.
+Every metric, device, finding and incident shown before you load a report is a hardcoded sample that only shows how the tool works. The plant is fictional, and the picture on the sign in page is an illustration, not a photograph of a real site. The sign in demonstrates the admin and read only roles on a static page. It is not access control, so do not rely on it to protect anything.
 
 ## What the assessment is and is not
 
@@ -161,7 +163,7 @@ A score here is an aid to planning. It is not a certification or an audit opinio
 ```
 src/ics_hardening/    Python package: assess, firewall, discover, traffic, report, cli
 src/ics_hardening/data/  Control catalogue and protocol reference (JSON)
-gui/                  Dashboard, published with GitHub Pages
+gui/                  Dashboard, served by GitHub Pages from the main branch under /gui/
 examples/             Sample answers, zones file and synthetic capture
 tests/                Test suite, including Python and JavaScript parity checks
 scripts/, monitor/, tools/asset-discovery/   Earlier standalone scripts
@@ -177,7 +179,7 @@ The standalone scripts under `scripts/` predate the package and have their own d
 pytest
 ```
 
-The suite starts local Modbus and EtherNet/IP responders to test the identity probes, builds captures packet by packet to test the traffic review, checks the nftables output with the real `nft` parser when it is installed, and runs the dashboard's JavaScript under Node to confirm it produces the same scores and the same firewall rules as the Python.
+The suite starts local Modbus and EtherNet/IP responders to test the identity probes, builds captures packet by packet to test the traffic review, checks the nftables output with the real `nft` parser when it is installed, and runs the dashboard's JavaScript under Node to confirm it produces the same scores, firewall rules, plan review, work list and capture findings as the Python.
 
 ## Regional references
 

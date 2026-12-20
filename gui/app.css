@@ -7,6 +7,7 @@
 @font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow Semi Condensed";font-weight:500;font-display:swap;src:url(fonts/barlow-semi-condensed-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow Semi Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-semi-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Caveat;font-weight:600;font-display:swap;src:url(fonts/caveat-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"IBM Plex Mono";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"IBM Plex Mono";font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2")}
 
@@ -71,7 +72,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--ink);margin:0}
 .signin-intro .byline{font-size:var(--t-sm);color:var(--navy-quiet);max-width:none}
 .hero-map{margin:0}
 .hero-map figcaption{font-size:var(--t-sm);color:var(--navy-quiet);margin-top:var(--s3);max-width:70ch}
-.signin-form{padding:var(--s7);background:var(--panel);display:flex;flex-direction:column;justify-content:center;gap:var(--s4)}
+.signin-form{padding:var(--s7);background:var(--panel);position:sticky;top:0;height:100vh;align-self:start;display:flex;flex-direction:column;justify-content:center;gap:var(--s4)}
 .signin-form form{display:grid;gap:var(--s4);max-width:360px}
 .signin-form .error{color:var(--a1-text);font-weight:500;min-height:1.5em;margin:0}
 .demo-accounts{border-top:1px solid var(--rule-soft);padding-top:var(--s4);max-width:360px;display:grid;gap:var(--s2)}
@@ -235,7 +236,7 @@ footer.site{margin-top:var(--s7);padding-top:var(--s4);border-top:1px solid var(
   .signin{grid-template-columns:minmax(0,1fr)}
   .signin-intro{padding:var(--s5) var(--s4);gap:var(--s5)}
   .signin-intro p{font-size:var(--t-md)}
-  .signin-form{padding:var(--s5) var(--s4);justify-content:flex-start}
+  .signin-form{padding:var(--s5) var(--s4);justify-content:flex-start;position:static;height:auto}
   .panel{padding:var(--s4)}
   .alarms{grid-template-columns:repeat(2,minmax(0,1fr))}
   .alarm{padding:var(--s3) var(--s4)}
@@ -309,4 +310,20 @@ footer.site{margin-top:var(--s7);padding-top:var(--s4);border-top:1px solid var(
   .signin-intro h1{font-size:30px}
   .gap{grid-template-columns:minmax(0,1fr)}
   .mapwrap{margin-bottom:var(--s4)}
+}
+
+/* Sign in photograph and the hand written notes on the map */
+.hero-photo{margin:calc(var(--s7) * -1) calc(var(--s7) * -1) 0;position:relative}
+.hero-photo img{display:block;width:100%;height:min(42vh,420px);object-fit:cover;object-position:50% 45%}
+.hero-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,26,38,.55) 0,rgba(16,26,38,0) 28%,rgba(16,26,38,0) 55%,var(--navy) 100%);pointer-events:none}
+.hero-photo figcaption{position:absolute;left:var(--s7);right:var(--s7);bottom:var(--s3);z-index:1;font-size:var(--t-sm);color:var(--navy-ink);max-width:60ch}
+.signin-intro{position:relative}
+.signin-intro>.brand{position:absolute;top:var(--s5);left:var(--s7);z-index:2;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.plantmap .dg-note text{font:600 21px Caveat,cursive;fill:#ffd27a}
+.plantmap .dg-note path{fill:none;stroke:#ffd27a;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:820px){
+  .hero-photo{margin:calc(var(--s5) * -1) calc(var(--s4) * -1) 0}
+  .hero-photo img{height:240px}
+  .hero-photo figcaption{left:var(--s4);right:var(--s4)}
+  .signin-intro>.brand{top:var(--s4);left:var(--s4)}
 }

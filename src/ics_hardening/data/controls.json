@@ -1,5 +1,5 @@
 {
- "version": "3.0.0",
+ "version": "3.1.0",
  "notice": "Requirement identifiers and titles follow IEC 62443-3-3 (system security requirements). The check sentences and weights are editorial, written for self assessment, and are not text from the standard. Security levels and requirement enhancements are not reproduced here; consult the licensed standard for those.",
  "answers": {
   "met": 1.0,

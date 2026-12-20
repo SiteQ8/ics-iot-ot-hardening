@@ -1,5 +1,21 @@
 # Changelog
 
+## [3.1.0] - 2026-12-20
+
+### Added
+- Capture review in the dashboard: choose a pcap or pcapng file on the Incidents page and it is analysed in the browser against your zone plan. Nothing is uploaded.
+- Editable zone plan on the Network page: add and remove conduits, see the plan reviewed as you change it, and export a zones file for `ics-harden network --zones`.
+- Work list download on the Assessment page, the same Markdown that `ics-harden harden` writes.
+- A picture and hand written notes on the sign in page. The picture is an illustration, not a real site.
+- Tests that hold the browser's capture review, plan review, zones file and work list to the Python output.
+
+### Changed
+- Python 3.10 or later. CI runs on 3.11, 3.12 and 3.13, because the runner no longer offers 3.9.
+- `docs/kuwait.md` now lists the National Basic Cybersecurity Controls.
+
+### Removed
+- The separate Pages deployment workflow. The site is served from the main branch, and the second deployment published the dashboard at a different path whenever it finished last.
+
 ## [3.0.0] - 2026-12-20
 
 The command line tools now do the work they describe, and the dashboard was rebuilt around them.
