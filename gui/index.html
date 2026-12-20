@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ICS/IoT/OT Hardening Framework</title>
 <meta name="description" content="Self assessment against IEC 62443-3-3, Purdue zone firewall rules, device inventory and traffic findings for industrial control systems.">
-<meta name="theme-color" content="#d9dbd6">
+<meta name="theme-color" content="#101a26">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="app.css">
 </head>
@@ -22,10 +22,14 @@
   <section class="signin-intro">
     <a class="brand" href="https://github.com/SiteQ8/ics-iot-ot-hardening"><svg><use href="#mark"/></svg><span>ICS/IoT/OT<br>Hardening Framework</span></a>
     <div>
-      <h1>Security hardening for industrial control systems</h1>
-      <p>Score a plant against IEC 62443-3-3, draft firewall rules for its Purdue zones, and review the findings from your own scans and network captures. The display follows control room practice: colour appears only where something needs attention.</p>
+      <h1>See the plant the way an attacker would, then close the paths.</h1>
+      <p>Score a control system against IEC 62443-3-3, draft firewall rules for its Purdue zones, and review your own scans and captures for the writes, stops and restarts that matter.</p>
     </div>
-    <p class="small quiet">Works without an internet connection. Nothing you enter leaves this browser.</p>
+    <figure class="hero-map">
+      <div id="hero-map"></div>
+      <figcaption>A sample plant. Blue traffic follows an allowed conduit. The red attempt from the enterprise network is dropped at the DMZ.</figcaption>
+    </figure>
+    <p class="small byline">Built and maintained by <a href="https://github.com/SiteQ8">Ali AlEnezi</a>. Open source under the MIT licence. Works offline, and nothing you enter leaves this browser.</p>
   </section>
   <section class="signin-form">
     <h2>Sign in</h2>
@@ -78,6 +82,7 @@
 <div class="toast" id="toast" role="status" hidden></div>
 <noscript><p style="padding:24px">This dashboard needs JavaScript. The command line tools work without it.</p></noscript>
 <script src="js/core.js"></script>
+<script src="js/diagram.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

@@ -52,6 +52,7 @@
       esc(label || level.charAt(0).toUpperCase() + level.slice(1)) + '</span>';
   }
   function readOnly() { return state.role !== 'admin'; }
+  function compact() { return window.innerWidth < 820; }
   function toast(message) {
     var el = $('toast');
     el.textContent = message; el.hidden = false;
@@ -130,18 +131,24 @@
       alarm('critical', 'Critical incidents') + alarm('high', 'High incidents') + alarm('medium', 'Medium incidents') +
       '<div class="alarm live"><span class="n">' + pct(r.score) + '</span><span class="k">Assessment score</span></div>' +
       '<div class="alarm live"><span class="n">' + state.assets.length + '</span><span class="k">Assets, ' + flagged + ' with findings</span></div>' +
-      '</div><div class="cols"><section class="panel"><div class="panel-head"><h3>Plant by Purdue level</h3>' +
-      '<a class="small" href="#assets">Open the inventory</a></div><div class="purdue">';
-    LEVELS.forEach(function (lv) {
-      var here = state.assets.filter(function (a) { return a.level === lv[0]; });
-      var bad = here.filter(function (a) { return a.finding; }).length;
-      html += '<div class="level' + (lv[0] === 'DMZ' ? ' dmz' : '') + '"><div class="tag">' + lv[0] + '</div><div><div class="name">' + lv[1] +
-        '</div><div class="what">' + lv[2] + '</div><div class="chips">' +
-        here.slice(0, 8).map(function (a) { return '<span class="chip' + (a.finding ? ' flag' : '') + '" title="' + esc(a.name + (a.finding ? ': ' + a.finding : '')) + '">' + esc(a.id || a.address) + '</span>'; }).join('') +
-        (here.length > 8 ? '<span class="chip">' + (here.length - 8) + ' more</span>' : '') +
-        '</div></div><div class="tally"><b>' + here.length + '<span class="unit"> ' + (here.length === 1 ? 'device' : 'devices') + '</span></b><span>' + (bad ? bad + ' with findings' : 'no findings') + '</span></div></div>';
-    });
-    html += '</div><p class="small quiet" style="margin-top:16px">A device with a heavier border has an open configuration finding.</p></section>' +
+      '</div><section class="panel"><div class="panel-head"><h3>Plant map</h3><a class="small" href="#assets">Open the inventory</a></div>' +
+      '<div class="mapwrap">' + ICSDiagram.render(state.assets, plan(), { compact: compact() }) + '</div>' +
+      '<ul class="legend"><li><i class="lg node"></i>Device</li><li><i class="lg node flag"></i>Device with an open finding</li>' +
+      '<li><i class="lg dot"></i>Allowed conduit</li><li><i class="lg dot bad"></i>Dropped at the DMZ</li></ul>';
+    if (compact()) {
+      html += '<div class="purdue">';
+      LEVELS.forEach(function (lv) {
+        var here = state.assets.filter(function (a) { return a.level === lv[0]; });
+        var bad = here.filter(function (a) { return a.finding; }).length;
+        html += '<div class="level' + (lv[0] === 'DMZ' ? ' dmz' : '') + '"><div class="tag">' + lv[0] + '</div><div><div class="name">' + lv[1] +
+          '</div><div class="what">' + lv[2] + '</div><div class="chips">' +
+          here.slice(0, 8).map(function (a) { return '<span class="chip' + (a.finding ? ' flag' : '') + '" title="' + esc(a.name + (a.finding ? ': ' + a.finding : '')) + '">' + esc(a.id || a.address) + '</span>'; }).join('') +
+          (here.length > 8 ? '<span class="chip">' + (here.length - 8) + ' more</span>' : '') +
+          '</div></div><div class="tally"><b>' + here.length + '<span class="unit"> ' + (here.length === 1 ? 'device' : 'devices') + '</span></b><span>' + (bad ? bad + ' with findings' : 'no findings') + '</span></div></div>';
+      });
+      html += '</div>';
+    }
+    html += '</section><div class="cols even">' +
       '<section class="panel"><div class="panel-head"><h3>IEC 62443-3-3 assessment</h3><a class="small" href="#assessment">Review answers</a></div>' +
       '<div class="score">' + pct(r.score) + '</div><p class="small quiet">' + r.counts.met + ' met, ' + r.counts.partial + ' partial, ' + r.counts.unmet +
       ' not met, ' + r.counts.not_assessed + ' not assessed</p>';
@@ -149,7 +156,12 @@
       html += '<div class="meter' + (g.score !== null && g.score < 50 ? ' low' : '') + '"><span class="lbl">' + g.id + '</span><div class="track"><div class="fill" style="width:' +
         (g.score || 0) + '%"></div></div><span class="v">' + pct(g.score) + '</span><span class="meter-name">' + esc(g.name) + '</span></div>';
     });
-    html += '</section></div><section class="panel"><div class="panel-head"><h3>Open findings</h3><span class="small quiet">Sample register</span></div><div class="scroll">' +
+    html += '</section><section class="panel"><div class="panel-head"><h3>Largest gaps</h3><a class="small" href="#assessment">All ' + r.gaps.length + ' gaps</a></div>' +
+      (r.gaps.length ? r.gaps.slice(0, 6).map(function (g) {
+        return '<div class="gap"><span class="gid">' + g.id + '</span><div><div class="gt">' + esc(g.title) + '</div><div class="gc">' + esc(g.check) + '</div></div>' +
+          sev(g.status === 'unmet' ? 'critical' : 'high', g.status === 'unmet' ? 'Not met' : 'Partial') + '</div>';
+      }).join('') : '<div class="empty">No gaps among the assessed controls.</div>') +
+      '</section></div><section class="panel"><div class="panel-head"><h3>Open findings</h3><span class="small quiet">Sample register</span></div><div class="scroll">' +
       '<table class="data cards"><thead><tr><th>Reference</th><th>Finding</th><th>Priority</th><th>Status</th></tr></thead><tbody>' +
       state.findings.map(function (f) {
         return '<tr><td data-label="Reference">' + esc(f.id) + '</td><td class="lead">' + esc(f.text) + '</td><td data-label="Priority">' + sev(f.severity) +
@@ -561,6 +573,14 @@
     })).then(function (docs) {
       data.catalog = docs[0]; data.protocols = docs[1]; data.sample = docs[2];
       restore(); applyTheme(); wire();
+      var wasCompact = compact();
+      function drawHero() { $('hero-map').innerHTML = ICSDiagram.render(data.sample.assets, ICS.defaultPlan(DEFAULT_SETTINGS.baseCidr), { compact: compact() }); }
+      drawHero();
+      window.addEventListener('resize', function () {
+        if (compact() === wasCompact) return;
+        wasCompact = compact(); drawHero();
+        if (state.role && current() === 'overview') render();
+      });
       var role = null;
       try { role = sessionStorage.getItem(STORE + '-role'); } catch (e) { role = null; }
       if (role === 'admin' || role === 'analyst') enter(role); else $('signin').hidden = false;

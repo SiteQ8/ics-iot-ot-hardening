@@ -13,6 +13,8 @@ The command line tools now do the work they describe, and the dashboard was rebu
 - `ics-harden report`, `harden` and `protocols`.
 - Example answers, zones file and a synthetic capture under `examples/`.
 - Dashboard: live assessment scoring, firewall rules identical to the command line output, loading of assessment, inventory and traffic review files, CSV export, settings that persist, a read only analyst role, a night shift theme and a phone layout.
+- Plant map on the overview and the sign in page: devices by Purdue level, the allowed conduits with traffic moving along them, and an attempt from the enterprise network shown dropped at the DMZ.
+- Largest gaps panel on the overview, taken from the assessment.
 - New emblem and visual identity. Typefaces are bundled, so the dashboard makes no external requests.
 - Tests for every module, including parity checks between the Python and the dashboard JavaScript.
 
