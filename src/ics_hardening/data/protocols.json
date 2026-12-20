@@ -1,0 +1,274 @@
+{
+ "version": "3.0.0",
+ "notice": "Reference summary for planning. Check the product documentation for what a given device actually supports.",
+ "protocols": [
+  {
+   "id": "modbus",
+   "name": "Modbus TCP",
+   "ports": [
+    {
+     "port": 502,
+     "transport": "tcp"
+    }
+   ],
+   "risk": "critical",
+   "auth": "none",
+   "encryption": "none",
+   "summary": "Request and response protocol for reading and writing registers and coils. Any host that can reach port 502 can issue write commands.",
+   "hardening": [
+    "Allow port 502 only from the named masters that need it",
+    "Use a protocol aware firewall to block write function codes where only reads are needed",
+    "Where devices support it, move to Modbus/TCP Security on port 802"
+   ],
+   "watch": "Write function codes 5, 6, 15, 16, 22 and 23 from a host that is not a known master"
+  },
+  {
+   "id": "dnp3",
+   "name": "DNP3",
+   "ports": [
+    {
+     "port": 20000,
+     "transport": "tcp"
+    },
+    {
+     "port": 20000,
+     "transport": "udp"
+    }
+   ],
+   "risk": "high",
+   "auth": "optional",
+   "encryption": "optional",
+   "summary": "Telemetry protocol used widely in electric and water utilities. Secure Authentication is defined but often not enabled.",
+   "hardening": [
+    "Enable Secure Authentication where master and outstation support it",
+    "Wrap sessions in TLS as described in IEC 62351-3",
+    "Restrict which masters may send control and restart functions"
+   ],
+   "watch": "Operate, direct operate, cold restart and warm restart from an unexpected master"
+  },
+  {
+   "id": "iec61850",
+   "name": "IEC 61850 MMS",
+   "ports": [
+    {
+     "port": 102,
+     "transport": "tcp"
+    }
+   ],
+   "risk": "high",
+   "auth": "optional",
+   "encryption": "optional",
+   "summary": "Substation automation. MMS runs over TCP, while GOOSE and Sampled Values are layer 2 multicast and never cross a router.",
+   "hardening": [
+    "Apply IEC 62351 security profiles where the devices support them",
+    "Keep GOOSE and Sampled Values in dedicated VLANs",
+    "Limit MMS clients to the station HMIs and gateways"
+   ],
+   "watch": "MMS writes and control operations from a host outside the station level"
+  },
+  {
+   "id": "opcua",
+   "name": "OPC UA",
+   "ports": [
+    {
+     "port": 4840,
+     "transport": "tcp"
+    }
+   ],
+   "risk": "medium",
+   "auth": "built-in",
+   "encryption": "built-in",
+   "summary": "Has signing, encryption and certificate based authentication built in. The exposure comes from endpoints left on security mode None or with anonymous access.",
+   "hardening": [
+    "Disable the None security policy and anonymous logon",
+    "Manage the trust list: reject unknown application certificates",
+    "Use it as the preferred protocol across the industrial DMZ"
+   ],
+   "watch": "Sessions opened with security mode None"
+  },
+  {
+   "id": "enip",
+   "name": "EtherNet/IP (CIP)",
+   "ports": [
+    {
+     "port": 44818,
+     "transport": "tcp"
+    },
+    {
+     "port": 2222,
+     "transport": "udp"
+    }
+   ],
+   "risk": "high",
+   "auth": "optional",
+   "encryption": "optional",
+   "summary": "CIP over Ethernet, common in discrete manufacturing. Without CIP Security a reachable controller accepts configuration and program services.",
+   "hardening": [
+    "Enable CIP Security on devices that support it",
+    "Keep the controller key switch in RUN where the process allows",
+    "Allow port 44818 only from engineering workstations and HMIs that need it"
+   ],
+   "watch": "Program download and controller mode changes outside a maintenance window"
+  },
+  {
+   "id": "bacnet",
+   "name": "BACnet/IP",
+   "ports": [
+    {
+     "port": 47808,
+     "transport": "udp"
+    }
+   ],
+   "risk": "high",
+   "auth": "none",
+   "encryption": "none",
+   "summary": "Building automation protocol with no meaningful security in its classic form. BACnet Secure Connect adds TLS.",
+   "hardening": [
+    "Keep BACnet in its own VLAN, away from process control",
+    "Never expose port 47808 to the internet",
+    "Plan migration to BACnet Secure Connect for new installations"
+   ],
+   "watch": "Who-Is broadcasts and WriteProperty requests from an unknown device"
+  },
+  {
+   "id": "mqtt",
+   "name": "MQTT",
+   "ports": [
+    {
+     "port": 1883,
+     "transport": "tcp"
+    },
+    {
+     "port": 8883,
+     "transport": "tcp"
+    }
+   ],
+   "risk": "medium",
+   "auth": "optional",
+   "encryption": "optional",
+   "summary": "Publish and subscribe messaging for IoT and IIoT gateways. Secure when run over TLS with per client credentials and topic ACLs, open when it is not.",
+   "hardening": [
+    "Use port 8883 with TLS and close 1883",
+    "Give each client its own credentials or certificate",
+    "Restrict publish and subscribe rights with topic ACLs"
+   ],
+   "watch": "Clients connecting on 1883 or subscribing to the wildcard topic"
+  },
+  {
+   "id": "coap",
+   "name": "CoAP",
+   "ports": [
+    {
+     "port": 5683,
+     "transport": "udp"
+    },
+    {
+     "port": 5684,
+     "transport": "udp"
+    }
+   ],
+   "risk": "medium",
+   "auth": "optional",
+   "encryption": "optional",
+   "summary": "Lightweight request and response protocol for constrained devices. Security depends on DTLS or OSCORE being switched on.",
+   "hardening": [
+    "Use DTLS on port 5684 or OSCORE",
+    "Block port 5683 at the zone boundary",
+    "Rate limit to reduce amplification risk"
+   ],
+   "watch": "Plain CoAP on 5683 crossing a zone boundary"
+  },
+  {
+   "id": "profinet",
+   "name": "PROFINET",
+   "ports": [
+    {
+     "port": 34962,
+     "transport": "tcp"
+    },
+    {
+     "port": 34963,
+     "transport": "tcp"
+    },
+    {
+     "port": 34964,
+     "transport": "udp"
+    }
+   ],
+   "risk": "high",
+   "auth": "optional",
+   "encryption": "optional",
+   "summary": "Real time industrial Ethernet. Cyclic data and DCP run at layer 2, so protection relies mostly on keeping the segment closed.",
+   "hardening": [
+    "Keep PROFINET cells in their own layer 2 segments",
+    "Set DCP to read only after commissioning",
+    "Use the PROFINET security classes on devices that offer them"
+   ],
+   "watch": "DCP Set requests after commissioning"
+  },
+  {
+   "id": "s7comm",
+   "name": "S7comm and S7comm-plus",
+   "ports": [
+    {
+     "port": 102,
+     "transport": "tcp"
+    }
+   ],
+   "risk": "critical",
+   "auth": "optional",
+   "encryption": "optional",
+   "summary": "Engineering and HMI protocol for SIMATIC controllers. The classic protocol has no authentication, and newer firmware adds integrity protection and TLS.",
+   "hardening": [
+    "Set an access protection level and a strong password on each CPU",
+    "Enable secure communication on firmware that supports it",
+    "Allow port 102 only from engineering workstations and HMIs"
+   ],
+   "watch": "CPU stop, block download and write variable requests from an unexpected host"
+  },
+  {
+   "id": "iec104",
+   "name": "IEC 60870-5-104",
+   "ports": [
+    {
+     "port": 2404,
+     "transport": "tcp"
+    }
+   ],
+   "risk": "high",
+   "auth": "none",
+   "encryption": "none",
+   "summary": "Telecontrol for power systems over TCP. Commands are accepted from any connected controlling station unless IEC 62351 extensions are used.",
+   "hardening": [
+    "Wrap sessions in TLS as described in IEC 62351-3",
+    "Allowlist controlling stations by address",
+    "Monitor for command ASDUs from new sources"
+   ],
+   "watch": "Single and double commands from a station not in the allowlist"
+  },
+  {
+   "id": "hartip",
+   "name": "HART-IP",
+   "ports": [
+    {
+     "port": 5094,
+     "transport": "tcp"
+    },
+    {
+     "port": 5094,
+     "transport": "udp"
+    }
+   ],
+   "risk": "medium",
+   "auth": "optional",
+   "encryption": "optional",
+   "summary": "Carries HART instrument data over IP. Early implementations have no security, and newer devices support TLS and DTLS.",
+   "hardening": [
+    "Restrict port 5094 to asset management hosts",
+    "Enable the secure mode on devices that support it",
+    "Use write protection on instruments in service"
+   ],
+   "watch": "Configuration writes to instruments in service"
+  }
+ ]
+}

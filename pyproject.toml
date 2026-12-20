@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ics-hardening"
-version = "2.0.0"
-description = "Industrial Control Systems (ICS), IoT & OT Security Hardening Framework — Tools, Assessments, Compliance & Monitoring"
+version = "3.0.0"
+description = "Self assessment, zone firewall planning, read only asset identification and traffic review for industrial control systems"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.9"
@@ -29,6 +29,7 @@ classifiers = [
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Security",
     "Topic :: System :: Networking :: Monitoring",
     "Topic :: System :: Systems Administration",
@@ -36,14 +37,8 @@ classifiers = [
 
 dependencies = [
     "click>=8.0",
-    "rich>=13.0",
     "pyyaml>=6.0",
-    "jinja2>=3.0",
-    "tabulate>=0.9",
-    "python-nmap>=0.7",
-    "scapy>=2.5",
-    "requests>=2.28",
-    "colorama>=0.4",
+    "rich>=13.0",
 ]
 
 [project.optional-dependencies]
@@ -56,20 +51,21 @@ dev = [
     "bandit>=1.7",
     "pre-commit>=3.0",
 ]
-ml = [
-    "scikit-learn>=1.2",
-    "pandas>=2.0",
-    "numpy>=1.24",
+# The standalone scripts under scripts/ and monitor/ have their own needs.
+scripts = [
+    "python-nmap>=0.7",
+    "scapy>=2.5",
+    "requests>=2.28",
+    "tabulate>=0.9",
+    "jinja2>=3.0",
 ]
 full = [
-    "ics-hardening[dev,ml]",
-    "shodan>=1.28",
-    "censys>=2.0",
+    "ics-hardening[dev,scripts]",
 ]
 
 [project.urls]
 Homepage = "https://github.com/SiteQ8/ics-iot-ot-hardening"
-Documentation = "https://siteq8.github.io/ics-iot-ot-hardening/"
+Dashboard = "https://siteq8.github.io/ics-iot-ot-hardening/gui/"
 Repository = "https://github.com/SiteQ8/ics-iot-ot-hardening"
 Issues = "https://github.com/SiteQ8/ics-iot-ot-hardening/issues"
 
@@ -82,8 +78,11 @@ ics-monitor = "ics_hardening.cli:monitor"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+ics_hardening = ["data/*.json"]
+
 [tool.black]
-line-length = 100
+line-length = 120
 target-version = ["py39"]
 
 [tool.mypy]
@@ -93,4 +92,4 @@ warn_unused_configs = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-v --cov=ics_hardening --cov-report=html"
+addopts = "-q --cov=ics_hardening --cov-report=term"

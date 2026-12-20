@@ -1,0 +1,625 @@
+{
+ "version": "3.0.0",
+ "notice": "Requirement identifiers and titles follow IEC 62443-3-3 (system security requirements). The check sentences and weights are editorial, written for self assessment, and are not text from the standard. Security levels and requirement enhancements are not reproduced here; consult the licensed standard for those.",
+ "answers": {
+  "met": 1.0,
+  "partial": 0.5,
+  "unmet": 0.0,
+  "na": null
+ },
+ "groups": [
+  {
+   "id": "FR 1",
+   "name": "Identification and authentication control",
+   "origin": "IEC 62443-3-3",
+   "controls": [
+    {
+     "id": "SR 1.1",
+     "title": "Human user identification and authentication",
+     "weight": 3,
+     "check": "Every person who logs on to an HMI, engineering workstation or server is identified and authenticated, with no shared operator logins outside documented exceptions."
+    },
+    {
+     "id": "SR 1.2",
+     "title": "Software process and device identification and authentication",
+     "weight": 2,
+     "check": "Services, applications and devices authenticate to each other instead of relying on network position alone."
+    },
+    {
+     "id": "SR 1.3",
+     "title": "Account management",
+     "weight": 3,
+     "check": "Accounts are created, changed, disabled and removed through a defined process, and leavers lose access promptly."
+    },
+    {
+     "id": "SR 1.4",
+     "title": "Identifier management",
+     "weight": 1,
+     "check": "User, group and device identifiers are unique and are not reused for a different owner."
+    },
+    {
+     "id": "SR 1.5",
+     "title": "Authenticator management",
+     "weight": 3,
+     "check": "Default passwords are changed before commissioning, and passwords, keys and tokens are protected in storage and in transit."
+    },
+    {
+     "id": "SR 1.6",
+     "title": "Wireless access management",
+     "weight": 2,
+     "check": "Everything that connects over wireless is identified and authenticated before it reaches the control network."
+    },
+    {
+     "id": "SR 1.7",
+     "title": "Strength of password-based authentication",
+     "weight": 2,
+     "check": "Password length and complexity are enforced by the system rather than left to habit."
+    },
+    {
+     "id": "SR 1.8",
+     "title": "Public key infrastructure certificates",
+     "weight": 1,
+     "check": "Certificates in use come from a managed PKI with defined issuance, renewal and revocation."
+    },
+    {
+     "id": "SR 1.9",
+     "title": "Strength of public key authentication",
+     "weight": 1,
+     "check": "Certificate validation checks the signature, the trust chain and the revocation status."
+    },
+    {
+     "id": "SR 1.10",
+     "title": "Authenticator feedback",
+     "weight": 1,
+     "check": "Login screens mask what is typed and do not reveal which part of a credential was wrong."
+    },
+    {
+     "id": "SR 1.11",
+     "title": "Unsuccessful login attempts",
+     "weight": 2,
+     "check": "Repeated failed logins are limited and lead to a lockout or delay, except where that would block an operator from a safety action."
+    },
+    {
+     "id": "SR 1.12",
+     "title": "System use notification",
+     "weight": 1,
+     "check": "A use notification is shown before authentication where the system can display one."
+    },
+    {
+     "id": "SR 1.13",
+     "title": "Access via untrusted networks",
+     "weight": 3,
+     "check": "Remote and vendor access is monitored, terminates in the industrial DMZ and needs explicit approval for each session."
+    }
+   ]
+  },
+  {
+   "id": "FR 2",
+   "name": "Use control",
+   "origin": "IEC 62443-3-3",
+   "controls": [
+    {
+     "id": "SR 2.1",
+     "title": "Authorization enforcement",
+     "weight": 3,
+     "check": "Privileges follow roles and least privilege, so an operator account cannot download logic or change configuration."
+    },
+    {
+     "id": "SR 2.2",
+     "title": "Wireless use control",
+     "weight": 2,
+     "check": "Wireless use is authorised, restricted and monitored, and rogue access points are looked for."
+    },
+    {
+     "id": "SR 2.3",
+     "title": "Use control for portable and mobile devices",
+     "weight": 3,
+     "check": "Laptops, USB media and contractor devices are controlled before they are connected to the control system."
+    },
+    {
+     "id": "SR 2.4",
+     "title": "Mobile code",
+     "weight": 1,
+     "check": "Scripts, macros and other mobile code are restricted to what the process needs."
+    },
+    {
+     "id": "SR 2.5",
+     "title": "Session lock",
+     "weight": 1,
+     "check": "Unattended sessions lock, with a documented exception for operator displays that must stay visible."
+    },
+    {
+     "id": "SR 2.6",
+     "title": "Remote session termination",
+     "weight": 2,
+     "check": "Remote sessions end after inactivity and can be terminated by the plant side."
+    },
+    {
+     "id": "SR 2.7",
+     "title": "Concurrent session control",
+     "weight": 1,
+     "check": "The number of concurrent sessions per account or interface is limited."
+    },
+    {
+     "id": "SR 2.8",
+     "title": "Auditable events",
+     "weight": 3,
+     "check": "Logins, configuration changes, logic downloads, mode changes and control commands are recorded."
+    },
+    {
+     "id": "SR 2.9",
+     "title": "Audit storage capacity",
+     "weight": 1,
+     "check": "Log storage is sized so that records are not lost between collections."
+    },
+    {
+     "id": "SR 2.10",
+     "title": "Response to audit processing failures",
+     "weight": 1,
+     "check": "A failure to write audit records raises an alert and does not stop the essential function."
+    },
+    {
+     "id": "SR 2.11",
+     "title": "Timestamps",
+     "weight": 2,
+     "check": "Audit records carry timestamps from a synchronised time source across the control network."
+    },
+    {
+     "id": "SR 2.12",
+     "title": "Non-repudiation",
+     "weight": 1,
+     "check": "Actions that matter can be tied to the person who performed them."
+    }
+   ]
+  },
+  {
+   "id": "FR 3",
+   "name": "System integrity",
+   "origin": "IEC 62443-3-3",
+   "controls": [
+    {
+     "id": "SR 3.1",
+     "title": "Communication integrity",
+     "weight": 3,
+     "check": "Communications are protected against undetected change, using protocol security where the devices support it and compensating controls where they do not."
+    },
+    {
+     "id": "SR 3.2",
+     "title": "Malicious code protection",
+     "weight": 3,
+     "check": "Malware protection suited to the control system is in place at entry points and on hosts, for example application allowlisting on HMIs and scanning of removable media."
+    },
+    {
+     "id": "SR 3.3",
+     "title": "Security functionality verification",
+     "weight": 1,
+     "check": "Security functions are tested at acceptance and after maintenance."
+    },
+    {
+     "id": "SR 3.4",
+     "title": "Software and information integrity",
+     "weight": 3,
+     "check": "Unauthorised changes to firmware, logic and configuration are detected, for example by comparison with a known good baseline."
+    },
+    {
+     "id": "SR 3.5",
+     "title": "Input validation",
+     "weight": 1,
+     "check": "Inputs that drive process control or come from outside the zone are checked for syntax and range."
+    },
+    {
+     "id": "SR 3.6",
+     "title": "Deterministic output",
+     "weight": 2,
+     "check": "Outputs go to a predetermined state when normal operation cannot be maintained after an attack."
+    },
+    {
+     "id": "SR 3.7",
+     "title": "Error handling",
+     "weight": 1,
+     "check": "Error messages help with remediation without exposing information an attacker could use."
+    },
+    {
+     "id": "SR 3.8",
+     "title": "Session integrity",
+     "weight": 1,
+     "check": "Sessions are protected against hijacking and replay."
+    },
+    {
+     "id": "SR 3.9",
+     "title": "Protection of audit information",
+     "weight": 2,
+     "check": "Audit records and audit tools are protected from unauthorised access, change and deletion."
+    }
+   ]
+  },
+  {
+   "id": "FR 4",
+   "name": "Data confidentiality",
+   "origin": "IEC 62443-3-3",
+   "controls": [
+    {
+     "id": "SR 4.1",
+     "title": "Information confidentiality",
+     "weight": 2,
+     "check": "Sensitive information such as configurations, credentials and recipes is protected at rest and in transit across untrusted networks."
+    },
+    {
+     "id": "SR 4.2",
+     "title": "Information persistence",
+     "weight": 1,
+     "check": "Devices and media are sanitised before disposal, reuse or return to a vendor."
+    },
+    {
+     "id": "SR 4.3",
+     "title": "Use of cryptography",
+     "weight": 1,
+     "check": "Where cryptography is used, the algorithms and key lengths follow recognised current practice."
+    }
+   ]
+  },
+  {
+   "id": "FR 5",
+   "name": "Restricted data flow",
+   "origin": "IEC 62443-3-3",
+   "controls": [
+    {
+     "id": "SR 5.1",
+     "title": "Network segmentation",
+     "weight": 3,
+     "check": "The control system network is segmented from business networks, and critical control networks are segmented from the rest of the plant."
+    },
+    {
+     "id": "SR 5.2",
+     "title": "Zone boundary protection",
+     "weight": 3,
+     "check": "Traffic at each zone boundary is denied by default and allowed by exception, with the allowed conduits documented."
+    },
+    {
+     "id": "SR 5.3",
+     "title": "General purpose person-to-person communication restrictions",
+     "weight": 2,
+     "check": "Email, chat and general web browsing are not available from inside control zones."
+    },
+    {
+     "id": "SR 5.4",
+     "title": "Application partitioning",
+     "weight": 1,
+     "check": "Applications and services are separated according to criticality, so a business function cannot affect a control function on the same host."
+    }
+   ]
+  },
+  {
+   "id": "FR 6",
+   "name": "Timely response to events",
+   "origin": "IEC 62443-3-3",
+   "controls": [
+    {
+     "id": "SR 6.1",
+     "title": "Audit log accessibility",
+     "weight": 2,
+     "check": "Authorised people and tools can read audit logs without changing them."
+    },
+    {
+     "id": "SR 6.2",
+     "title": "Continuous monitoring",
+     "weight": 3,
+     "check": "Control network traffic and host events are monitored so that anomalies are detected and reported in time to act."
+    }
+   ]
+  },
+  {
+   "id": "FR 7",
+   "name": "Resource availability",
+   "origin": "IEC 62443-3-3",
+   "controls": [
+    {
+     "id": "SR 7.1",
+     "title": "Denial of service protection",
+     "weight": 2,
+     "check": "The system keeps its essential functions when degraded by a denial of service event."
+    },
+    {
+     "id": "SR 7.2",
+     "title": "Resource management",
+     "weight": 1,
+     "check": "Security functions are limited in the resources they can consume so they cannot starve control functions."
+    },
+    {
+     "id": "SR 7.3",
+     "title": "Control system backup",
+     "weight": 3,
+     "check": "Controller logic, HMI projects, configurations and system images are backed up, and the backups are kept offline or otherwise out of reach of the control network."
+    },
+    {
+     "id": "SR 7.4",
+     "title": "Control system recovery and reconstitution",
+     "weight": 3,
+     "check": "Recovery to a known secure state has been tested, including restoring a controller from backup."
+    },
+    {
+     "id": "SR 7.5",
+     "title": "Emergency power",
+     "weight": 1,
+     "check": "Switching to and from emergency power does not weaken the security state."
+    },
+    {
+     "id": "SR 7.6",
+     "title": "Network and security configuration settings",
+     "weight": 2,
+     "check": "Devices are configured to documented hardening settings, and the current settings can be reported."
+    },
+    {
+     "id": "SR 7.7",
+     "title": "Least functionality",
+     "weight": 3,
+     "check": "Unused ports, services, protocols and software are disabled or removed."
+    },
+    {
+     "id": "SR 7.8",
+     "title": "Control system component inventory",
+     "weight": 3,
+     "check": "A current inventory of hardware, firmware and software components can be produced."
+    }
+   ]
+  },
+  {
+   "id": "OP",
+   "name": "Operational practices",
+   "origin": "Editorial, outside IEC 62443-3-3",
+   "controls": [
+    {
+     "id": "OP 1",
+     "title": "Incident response playbooks for the control system",
+     "weight": 3,
+     "check": "Response playbooks cover control system scenarios such as loss of view, loss of control and a compromised engineering workstation."
+    },
+    {
+     "id": "OP 2",
+     "title": "Communication plan for control system incidents",
+     "weight": 2,
+     "check": "Operations, engineering, security and management know who is called, in what order, and who can decide to isolate a zone."
+    },
+    {
+     "id": "OP 3",
+     "title": "Forensic readiness",
+     "weight": 1,
+     "check": "The team knows what evidence to keep from controllers, HMIs and network devices, and how to collect it without disturbing the process."
+    },
+    {
+     "id": "OP 4",
+     "title": "Exercises",
+     "weight": 2,
+     "check": "Tabletop or functional exercises that include operations staff are run on a schedule."
+    },
+    {
+     "id": "OP 5",
+     "title": "Alert triage and escalation",
+     "weight": 2,
+     "check": "Alerts from the control network have an owner, a triage procedure and an escalation path."
+    },
+    {
+     "id": "OP 6",
+     "title": "Physical access to cabinets and rooms",
+     "weight": 3,
+     "check": "Control rooms, cabinets and network equipment are locked, and access is logged."
+    },
+    {
+     "id": "OP 7",
+     "title": "Surveillance of control areas",
+     "weight": 1,
+     "check": "Control rooms and equipment areas are covered by video surveillance or an equivalent."
+    },
+    {
+     "id": "OP 8",
+     "title": "Environmental monitoring",
+     "weight": 1,
+     "check": "Temperature, humidity and water ingress are monitored where control equipment is installed."
+    },
+    {
+     "id": "OP 9",
+     "title": "Tamper detection on field devices",
+     "weight": 1,
+     "check": "Field devices and remote cabinets have tamper evidence or tamper alarms."
+    },
+    {
+     "id": "OP 10",
+     "title": "Visitor and contractor management",
+     "weight": 2,
+     "check": "Visitors and contractors are registered, escorted and limited to the areas their work needs."
+    }
+   ]
+  }
+ ],
+ "crosswalk": {
+  "notice": "Family level cross references, editorial. They show where to look in each publication, not a clause by clause equivalence.",
+  "standards": {
+   "iec62443": {
+    "name": "ISA/IEC 62443-3-3",
+    "label": "Foundational requirement",
+    "map": {
+     "FR 1": [
+      "FR 1 Identification and authentication control"
+     ],
+     "FR 2": [
+      "FR 2 Use control"
+     ],
+     "FR 3": [
+      "FR 3 System integrity"
+     ],
+     "FR 4": [
+      "FR 4 Data confidentiality"
+     ],
+     "FR 5": [
+      "FR 5 Restricted data flow"
+     ],
+     "FR 6": [
+      "FR 6 Timely response to events"
+     ],
+     "FR 7": [
+      "FR 7 Resource availability"
+     ]
+    }
+   },
+   "nist800-82": {
+    "name": "NIST SP 800-82 Rev. 3",
+    "label": "SP 800-53 control family",
+    "map": {
+     "FR 1": [
+      "IA Identification and Authentication",
+      "AC Access Control"
+     ],
+     "FR 2": [
+      "AC Access Control",
+      "AU Audit and Accountability"
+     ],
+     "FR 3": [
+      "SI System and Information Integrity",
+      "SC System and Communications Protection"
+     ],
+     "FR 4": [
+      "SC System and Communications Protection",
+      "MP Media Protection"
+     ],
+     "FR 5": [
+      "SC System and Communications Protection",
+      "AC Access Control"
+     ],
+     "FR 6": [
+      "AU Audit and Accountability",
+      "SI System and Information Integrity",
+      "IR Incident Response"
+     ],
+     "FR 7": [
+      "CP Contingency Planning",
+      "CM Configuration Management"
+     ],
+     "OP": [
+      "IR Incident Response",
+      "PE Physical and Environmental Protection"
+     ]
+    }
+   },
+   "nerc-cip": {
+    "name": "NERC CIP",
+    "label": "CIP standard",
+    "map": {
+     "FR 1": [
+      "CIP-004 Personnel and Training",
+      "CIP-007 Systems Security Management"
+     ],
+     "FR 2": [
+      "CIP-004 Personnel and Training",
+      "CIP-007 Systems Security Management"
+     ],
+     "FR 3": [
+      "CIP-007 Systems Security Management",
+      "CIP-010 Configuration Change Management"
+     ],
+     "FR 4": [
+      "CIP-011 Information Protection"
+     ],
+     "FR 5": [
+      "CIP-005 Electronic Security Perimeters"
+     ],
+     "FR 6": [
+      "CIP-007 Systems Security Management",
+      "CIP-008 Incident Reporting and Response Planning"
+     ],
+     "FR 7": [
+      "CIP-009 Recovery Plans",
+      "CIP-010 Configuration Change Management",
+      "CIP-002 BES Cyber System Categorization"
+     ],
+     "OP": [
+      "CIP-006 Physical Security",
+      "CIP-008 Incident Reporting and Response Planning"
+     ]
+    }
+   },
+   "mitre-ics": {
+    "name": "MITRE ATT&CK for ICS",
+    "label": "Tactic the requirement helps counter",
+    "map": {
+     "FR 1": [
+      "Initial Access",
+      "Lateral Movement"
+     ],
+     "FR 2": [
+      "Execution",
+      "Privilege Escalation",
+      "Persistence"
+     ],
+     "FR 3": [
+      "Impair Process Control",
+      "Inhibit Response Function",
+      "Evasion"
+     ],
+     "FR 4": [
+      "Collection",
+      "Discovery"
+     ],
+     "FR 5": [
+      "Lateral Movement",
+      "Command and Control"
+     ],
+     "FR 6": [
+      "Evasion",
+      "Discovery"
+     ],
+     "FR 7": [
+      "Impact",
+      "Inhibit Response Function"
+     ],
+     "OP": [
+      "Initial Access",
+      "Impact"
+     ]
+    }
+   },
+   "cis-v8": {
+    "name": "CIS Controls v8",
+    "label": "CIS Control",
+    "map": {
+     "FR 1": [
+      "5 Account Management",
+      "6 Access Control Management"
+     ],
+     "FR 2": [
+      "6 Access Control Management",
+      "8 Audit Log Management"
+     ],
+     "FR 3": [
+      "10 Malware Defenses",
+      "2 Inventory and Control of Software Assets"
+     ],
+     "FR 4": [
+      "3 Data Protection"
+     ],
+     "FR 5": [
+      "12 Network Infrastructure Management",
+      "13 Network Monitoring and Defense"
+     ],
+     "FR 6": [
+      "8 Audit Log Management",
+      "13 Network Monitoring and Defense"
+     ],
+     "FR 7": [
+      "11 Data Recovery",
+      "4 Secure Configuration of Enterprise Assets and Software",
+      "1 Inventory and Control of Enterprise Assets"
+     ],
+     "OP": [
+      "17 Incident Response Management",
+      "14 Security Awareness and Skills Training"
+     ]
+    }
+   },
+   "cbk-corf": {
+    "name": "CBK CORF",
+    "label": "",
+    "map": {}
+   }
+  }
+ }
+}

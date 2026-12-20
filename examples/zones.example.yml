@@ -1,0 +1,12 @@
+# A zone plan of your own. Keys are free; level and name are for display.
+# Every conduit is one direction: the side that opens the connection is "from".
+base: 172.20.0.0/16
+zones:
+  - {key: business,   level: L4,  name: Site business,     cidr: 172.20.20.0/24}
+  - {key: dmz,        level: DMZ, name: Industrial DMZ,    cidr: 172.20.30.0/24}
+  - {key: operations, level: L3,  name: Site operations,   cidr: 172.20.40.0/24}
+  - {key: control,    level: L1,  name: Basic control,     cidr: 172.20.60.0/23}
+conduits:
+  - {from: business,   to: dmz,        proto: tcp, ports: [443],        note: Reporting portal}
+  - {from: dmz,        to: operations, proto: tcp, ports: [4840],       note: OPC UA gateway}
+  - {from: operations, to: control,    proto: tcp, ports: [502, 44818], note: SCADA polling}
