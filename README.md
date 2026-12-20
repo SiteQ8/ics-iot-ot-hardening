@@ -1,332 +1,200 @@
-<div align="center">
-
-# ICS/IoT/OT Hardening Framework
-
-### The Open-Source Industrial Cybersecurity Platform
-
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/Version-2.0.0-00f0ff.svg)](https://github.com/SiteQ8/ics-iot-ot-hardening/releases)
-[![Python 3.9+](https://img.shields.io/badge/Python-3.9+-3776ab.svg)](https://www.python.org/downloads/)
-[![Contributions Welcome](https://img.shields.io/badge/Contributions-Welcome-brightgreen.svg)](CONTRIBUTING.md)
-[![IEC 62443](https://img.shields.io/badge/IEC_62443-Aligned-blue.svg)](#compliance-standards)
-[![NIST 800-82](https://img.shields.io/badge/NIST_SP_800--82-Aligned-blue.svg)](#compliance-standards)
-[![NERC CIP](https://img.shields.io/badge/NERC_CIP-Aligned-blue.svg)](#compliance-standards)
-[![MITRE ATT&CK](https://img.shields.io/badge/MITRE_ATT%26CK_ICS-Mapped-red.svg)](#compliance-standards)
-[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED.svg)](Dockerfile)
-[![Kuwait 🇰🇼](https://img.shields.io/badge/Made_in-Kuwait_🇰🇼-007A3D.svg)](https://github.com/SiteQ8)
-
-**Comprehensive security hardening toolkit for Industrial Control Systems (ICS), Internet of Things (IoT), and Operational Technology (OT) environments. Includes automated scanning, multi-standard compliance assessment, network segmentation tools, protocol security analysis, and an interactive web dashboard.**
-
-[**🌐 Live Dashboard Demo**](https://siteq8.github.io/ics-iot-ot-hardening/gui/) · [**📖 Documentation**](docs/) · [**🐛 Report Bug**](https://github.com/SiteQ8/ics-iot-ot-hardening/issues) · [**💡 Request Feature**](https://github.com/SiteQ8/ics-iot-ot-hardening/issues)
-
----
-
-</div>
-
-## Screenshots
-
-### Security Dashboard: Overview
 <p align="center">
-<img src="docs/screenshots/dashboard-overview.svg" alt="ICS Security Dashboard Overview" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/lockup-dark.png">
+    <img src="docs/brand/lockup-light.png" alt="ICS/IoT/OT Hardening Framework" width="520">
+  </picture>
 </p>
 
-### ICS Vulnerability Scanner
 <p align="center">
-<img src="docs/screenshots/scanner-demo.svg" alt="ICS Vulnerability Scanner Demo" width="100%">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-16202b.svg" alt="MIT licence"></a>
+  <a href="https://github.com/SiteQ8/ics-iot-ot-hardening/releases"><img src="https://img.shields.io/github/v/release/SiteQ8/ics-iot-ot-hardening?color=1d5fbf&label=release" alt="Latest release"></a>
+  <a href="https://github.com/SiteQ8/ics-iot-ot-hardening/actions/workflows/ci.yml"><img src="https://github.com/SiteQ8/ics-iot-ot-hardening/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <img src="https://img.shields.io/badge/python-3.9%20to%203.13-16202b.svg" alt="Python 3.9 to 3.13">
 </p>
 
-### Multi-Standard Compliance
-<p align="center">
-<img src="docs/screenshots/compliance-gauges.svg" alt="Compliance Dashboard" width="100%">
-</p>
+A toolkit for people who secure industrial control systems. It scores a plant against IEC 62443-3-3, drafts firewall rules for its Purdue zones, identifies devices with read only probes, and reviews network captures for the operations that matter on a control network: writes, stops, restarts and downloads.
 
-### CLI Interface
-<p align="center">
-<img src="docs/screenshots/cli-demo.svg" alt="CLI Interface Demo" width="100%">
-</p>
+There are two parts. The command line tools do the work on your network. The dashboard, a static page that runs offline, lets you fill in the assessment and read the results.
 
----
+**[Open the dashboard](https://siteq8.github.io/ics-iot-ot-hardening/gui/)** (demo sign in: `admin` / `ICS@Secure2025`, or `analyst` / `OT@View2025` for the read only role)
 
+![Overview: incidents by priority, the plant by Purdue level and the assessment score](docs/screenshots/overview.png)
 
-## Dashboard Access
+## What it does
 
-The interactive dashboard includes a login screen for access control:
+| Task | Command | What you get |
+|---|---|---|
+| Self assessment | `ics-harden assess` | A weighted score across the 51 system requirements of IEC 62443-3-3 and 10 operational practices, with the gaps ranked |
+| Zone firewall rules | `ics-harden network` | A seven zone Purdue plan with an industrial DMZ, rendered as iptables, nftables or Cisco ASA rules that drop and log by default |
+| Device identification | `ics-harden assets`, `ics-scan` | Hosts answering on industrial ports, with vendor and model where Modbus or EtherNet/IP offer an identity query |
+| Traffic review | `ics-monitor` | Modbus writes, S7 stops and downloads, DNP3 operates and restarts, plain text administration protocols, and flows the zone plan does not allow |
+| Views by publication | `ics-comply` | The same assessment regrouped under NIST SP 800-53 families, NERC CIP standards, CIS Controls or ATT&CK for ICS tactics |
+| Work list | `ics-harden harden` | A Markdown plan built from the assessment gaps |
+| Protocol reference | `ics-harden protocols` | Ports, native security and hardening notes for 12 industrial protocols |
 
-| Credential | Username | Password |
-|-----------|----------|----------|
-| **Admin** | `admin` | `ICS@Secure2025` |
-| **Analyst** | `analyst` | `OT@View2025` |
+## Safety
 
-**Live Dashboard:** [https://siteq8.github.io/ics-iot-ot-hardening/gui/](https://siteq8.github.io/ics-iot-ot-hardening/gui/)
+Control systems do not tolerate careless scanning, so the tools are conservative by design.
 
-### Demo data
+- Nothing writes to a device. The probes open a TCP connection and close it, or send a request the protocol defines as an identity query.
+- Scanning asks you to confirm authorisation, refuses public address ranges unless you pass `--allow-public`, and stops at 1,024 addresses per run.
+- `ics-monitor` only listens. The safest way to use it is on a capture file taken from a span port.
+- `ics-harden harden` writes a plan. It never changes a host or a device.
+- Generated firewall rules are a draft for review. Test them in a maintenance window before they go near a live process.
 
-The metrics, findings, assets, incidents and scan results in the dashboard are hardcoded samples that only show how the tool works. Every brand, domain and organisation in them is fictional.
+## Install
 
-### Dashboard Tabs (11)
+Python 3.9 or later.
 
-| Tab | Description |
-|-----|-------------|
-| **Overview** | Security posture metrics, Purdue Model, recent findings, network topology |
-| **Assessment** | Interactive security assessment with scoring across IEC 62443 domains |
-| **Network** | Firewall rule generator for ICS protocols (Modbus, DNP3, IEC 104, etc.) |
-| **Compliance** | Multi-standard compliance gauges (NIST, IEC 62443, NERC CIP, CIS, ISA/IEC) |
-| **Scanner** | ICS vulnerability scanner (demo mode) with CVE detection |
-| **Protocols** | 12 ICS/SCADA protocol security reference with ports and mitigations |
-| **Assets** | ICS asset inventory: 15 demo assets (PLCs, RTUs, HMIs, SIS, VFDs) with vulnerability status |
-| **Incidents** | Security incident timeline: 12 demo incidents with severity classification |
-| **Discovery** | Active ICS asset discovery scanner: scan by IP range or protocol (Modbus, DNP3, S7, OPC UA, MQTT, SNMP, etc.). 20 demo devices with CVE references, animated scan log |
-| **SNMP** | SNMP network monitor: query devices with SNMPv1/v2c/v3, view CPU/memory/temperature/uptime, interface table, 6-point security assessment |
-| **Settings** | Scan configuration, SNMP settings (auth/privacy protocols), alert thresholds, compliance standard selection, syslog/SIEM integration |
-
-## Why This Framework?
-
-Industrial Control Systems face unique cybersecurity challenges that traditional IT security tools don't address. This framework bridges that gap with purpose-built tools for OT environments:
-
-- **ICS Protocol Awareness**: Understands Modbus, DNP3, S7comm, OPC UA, EtherNet/IP, BACnet, IEC 61850, and 5 more industrial protocols
-- **Purdue Model Architecture**: All tools designed around the ISA-95/Purdue reference model (L0, L5 + DMZ)
-- **Safety-First Approach**: Non-intrusive scanning options that respect OT availability requirements
-- **Multi-Standard Compliance**: Assess against IEC 62443, NIST SP 800-82, NERC CIP, MITRE ATT&CK for ICS, and CIS Controls simultaneously
-- **Real-World Tested**: Hardening scripts validated against Siemens, Allen-Bradley, Schneider, ABB, and GE environments
-
----
-
-## Features
-
-### ICS Vulnerability Scanner
-Automated scanning with ICS protocol detection for PLCs, RTUs, HMIs, SCADA servers, and field devices. Supports full, quick, protocol-specific, and firmware validation scans.
-
-### Interactive Web Dashboard
-Full-featured security operations dashboard with Purdue model visualization, real-time metrics, interactive assessment tools, and compliance gauges. Deploys as a GitHub Pages site.
-
-### Multi-Standard Compliance Engine
-Simultaneous assessment against 5+ security standards with gap analysis, control mapping, and remediation tracking across 1,200+ controls.
-
-### Firewall Rule Generator
-Automated firewall rule generation for Purdue model segmentation. Outputs iptables, Cisco ASA, and Palo Alto formats.
-
-### CLI Toolkit
-Rich command-line interface with progress bars, color-coded output, and exportable reports (JSON, HTML, PDF).
-
-### Protocol Security Analyzer
-Deep inspection of 12 ICS protocols with security posture assessment per protocol, including authentication, encryption, and access control checks.
-
-### System Hardening Scripts
-Pre-built hardening scripts for Windows ICS nodes, Linux servers, SCADA applications, and HMI workstations aligned with CIS benchmarks.
-
-### OT Network Monitoring
-Real-time anomaly detection for industrial network traffic with SIEM integration connectors (Splunk, QRadar, Elastic).
-
-### Docker Ready
-Full Docker and docker-compose support for isolated deployment of all framework components.
-
----
-
-## Quick Start
-
-### Installation
-
-**Option 1: pip install (recommended)**
 ```bash
-pip install ics-hardening
+pip install git+https://github.com/SiteQ8/ics-iot-ot-hardening.git
 ```
 
-**Option 2: From source**
+Or from a clone, with the test tools:
+
 ```bash
 git clone https://github.com/SiteQ8/ics-iot-ot-hardening.git
 cd ics-iot-ot-hardening
-pip install -e ".[full]"
+pip install -e ".[dev]"
+pytest
 ```
 
-**Option 3: Docker**
+Or with Docker:
+
 ```bash
 docker build -t ics-hardening .
 docker run --rm ics-hardening --help
 ```
 
-### First Assessment
+## A first run
+
+The repository ships a fictional plant under `examples/`, so every command below works straight after install.
 
 ```bash
-# Discover ICS assets on your network
-ics-harden assets --cidr 10.100.0.0/16
+# 1. Score the sample assessment and write the result
+ics-harden assess --answers examples/answers.example.yml --output result.json
 
-# Run a comprehensive security assessment
-ics-harden assess --target 10.100.0.0/16 --level deep --output report.json
+# 2. Turn the gaps into a report and a work list
+ics-harden report --input result.json --output report.html
+ics-harden harden --assessment result.json --profile moderate --output plan.md
 
-# Generate Purdue model firewall rules
-ics-harden network --cidr 10.100.0.0/16
+# 3. Draft firewall rules for a plant on 10.100.0.0/16
+ics-harden network --cidr 10.100.0.0/16 --format nftables > ics-zones.nft
 
-# Multi-standard compliance report
-ics-harden report --format html --output compliance.html
-
-# Launch the web dashboard
-cd gui && python -m http.server 8080
-# Open http://localhost:8080
+# 4. Review the sample capture against that zone plan
+ics-monitor --pcap examples/sample-capture.pcap --cidr 10.100.0.0/16 --output review.json
 ```
 
-### CLI Commands
+![Output of ics-monitor and ics-harden assess on the bundled examples](docs/screenshots/cli.svg)
 
-| Command | Description |
-|---------|-------------|
-| `ics-harden assess` | Run ICS security assessment with configurable depth |
-| `ics-harden harden` | Apply hardening configurations (supports dry-run) |
-| `ics-harden network` | Network segmentation analysis and firewall generation |
-| `ics-harden report` | Generate multi-standard compliance reports |
-| `ics-harden assets` | Asset discovery and inventory |
-| `ics-scan` | Standalone ICS vulnerability scanner |
-| `ics-comply` | Standalone compliance checker |
-| `ics-monitor` | Real-time OT network monitor |
-
----
-
-## Architecture
-
-```
-ics-iot-ot-hardening/
-├── gui/                            # 🌐 Interactive Web Dashboard (GitHub Pages)
-│   └── index.html                  #    Single-page security operations center
-├── src/ics_hardening/              # 📦 Python Package
-│   ├── cli.py                      #    CLI entry point (Click + Rich)
-│   └── modules/                    #    Framework modules
-├── scripts/                        # 🔧 Automation Scripts
-│   ├── assessment/                 #    Vulnerability assessment tools
-│   ├── compliance/                 #    CBK/IEC/NIST compliance checkers
-│   ├── networksecurity/            #    Firewall gen, traffic analyzer, scanner
-│   ├── system-hardening/           #    Windows & Linux hardening scripts
-│   │   ├── linux/                  #    Linux CIS benchmark hardening
-│   │   └── windows/                #    Windows ICS node hardening
-│   ├── siem/                       #    SIEM integration connectors
-│   ├── shodan/                     #    Shodan exposure monitoring
-│   └── app/                        #    SCADA/HMI app hardening
-├── tools/                          # 🛠️ Custom Security Tools
-│   └── asset-discovery/            #    OT asset inventory scanner
-├── monitor/                        # 📡 Network Monitoring
-│   └── anomaly-detector.py         #    ICS traffic anomaly detection
-├── templates/                      # 📋 Configuration Templates
-│   ├── firewall-rules/             #    Firewall rule templates
-│   ├── policies.md                 #    Security policy templates
-│   └── procedures.md               #    Operational procedures
-├── docs/                           # 📖 Documentation
-│   ├── screenshots/                #    Dashboard & tool screenshots
-│   ├── framework.md                #    Core framework documentation
-│   ├── implementation/             #    Implementation guides
-│   ├── kuwait.md                   #    Kuwait/GCC specific guidance
-│   └── gcc.md                      #    GCC regional considerations
-├── tests/                          # ✅ Test Suite
-├── docker-compose.yml              # 🐳 Multi-container deployment
-├── Dockerfile                      #    Container build config
-├── pyproject.toml                  #    Python packaging (PEP 621)
-└── requirements.txt                #    Core dependencies
-```
-
----
-
-## Security Controls Coverage
-
-### Purdue Model Zones
-
-| Zone | Level | Description | Tools Provided |
-|------|-------|-------------|----------------|
-| Enterprise | L5 | ERP, Email, Business Systems | Network isolation, access policies |
-| Site Business | L4 | Historian, OPC Gateway, Reporting | Data diode config, gateway hardening |
-| **Industrial DMZ** | **DMZ** | **Jump Servers, Patch Management** | **Segmentation rules, jump host setup** |
-| Operations | L3 | SCADA Servers, HMI Servers, Eng WS | SCADA hardening, session control |
-| Supervisory | L2 | HMI Panels, Area Controllers | HMI lockdown, USB policy |
-| Basic Control | L1 | PLCs, RTUs, DCS Controllers | PLC security config, firmware validation |
-| Process | L0 | Sensors, Actuators, Field Devices | Physical security, tamper detection |
-
-### ICS Protocol Security
-
-| Protocol | Port | Risk Level | Security Features |
-|----------|------|------------|-------------------|
-| Modbus TCP/RTU | 502 | 🔴 Critical | No native auth/encryption |
-| DNP3 | 20000 | 🟠 High | Secure Auth v5 available |
-| IEC 61850 MMS | 102 | 🟠 High | GOOSE auth support |
-| OPC UA | 4840 | 🟡 Medium | Built-in X.509, TLS |
-| EtherNet/IP (CIP) | 44818 | 🟠 High | CIP Security extension |
-| BACnet/IP | 47808 | 🟠 High | Minimal native security |
-| MQTT | 1883/8883 | 🟡 Medium | TLS, ACLs available |
-| CoAP | 5683/5684 | 🟡 Medium | DTLS, OSCORE |
-| PROFINET | Dynamic | 🟠 High | Integrity classes |
-| S7comm/S7comm+ | 102 | 🔴 Critical | S7comm+ adds crypto |
-| IEC 60870-5-104 | 2404 | 🟠 High | TLS wrapper option |
-| HART-IP | 5094 | 🟡 Medium | Limited auth |
-
----
-
-## <a name="compliance-standards"></a>📋 Compliance Standards
-
-This framework maps controls to the following international standards:
-
-| Standard | Controls | Description |
-|----------|----------|-------------|
-| **ISA/IEC 62443** | 96 | Industrial automation and control systems security |
-| **NIST SP 800-82** | 82 | Guide to ICS security (Rev. 3) |
-| **NERC CIP** | 62 | Critical infrastructure protection for electric utilities |
-| **MITRE ATT&CK for ICS** | 66 | Adversary tactics and techniques for ICS |
-| **CIS Controls v8** | 48 | Center for Internet Security controls (OT-adapted) |
-| **CBK CORF** | 876 | Kuwait Central Bank Cyber & Operational Resilience Framework |
-
----
-
-## Docker Deployment
+For your own plant, start with an empty answers file:
 
 ```bash
-# Build and run the full stack
-docker-compose up -d
-
-# Run standalone scanner with host network access
-docker-compose run --rm ics-scanner --target 10.0.0.0/24 --type full
-
-# Run network monitor
-docker-compose run --rm ics-monitor --interface eth0
-
-# View logs
-docker-compose logs -f ics-dashboard
+ics-harden assess --init answers.yml     # lists every control with its check sentence
+ics-harden assess --answers answers.yml --fail-under 60
 ```
 
----
+`--fail-under` sets the exit status, which makes the assessment usable as a gate in a pipeline.
+
+To describe your own zones and conduits, copy `examples/zones.example.yml` and pass it with `--zones`. The plan is reviewed before rules are written: overlapping subnets, conduits that bypass the DMZ and fieldbus protocols crossing it are reported.
+
+To scan, name the range and confirm that you are authorised:
+
+```bash
+ics-scan --target 10.100.60.0/24 --type quick
+ics-harden assets --cidr 10.100.60.0/24 --protocols modbus --output inventory.json
+```
+
+## Dashboard
+
+The dashboard is a static page with no server side and no external requests, fonts included, so it can be copied to an isolated network.
+
+```bash
+python -m http.server --directory gui 8080
+```
+
+It opens on sample data for a fictional plant, labelled as such. **Load a report** replaces the sample with the JSON written by `assess`, `assets` or `ics-monitor`. Answers and settings stay in the browser.
+
+| Section | Contents |
+|---|---|
+| Overview | Incidents by priority, devices and findings per Purdue level, assessment score by requirement group |
+| Assessment | All 61 controls with live scoring, export for the command line |
+| Compliance | The assessment regrouped under other publications |
+| Network | Zone plan and firewall rules, identical to the command line output |
+| Protocols | Reference for 12 industrial protocols |
+| Incidents | Sample timeline, or the findings from your traffic review |
+| Assets | Sample inventory, or your own, with CSV export |
+| Discovery, Scanner | Sample runs, and the exact command to run on your network |
+| SNMP | Version and community string checks against your policy |
+| Settings | Display, scan defaults, SNMP policy, alert thresholds |
+
+The display follows high performance HMI practice. Normal conditions are grey, colour is kept for what needs attention, and each priority has its own shape so colour never carries the meaning alone. There is a night shift theme.
+
+| Assessment | Network |
+|---|---|
+| ![Assessment](docs/screenshots/assessment.png) | ![Network zones and firewall rules](docs/screenshots/network.png) |
+
+| Incidents | Night shift |
+|---|---|
+| ![Incidents](docs/screenshots/incidents.png) | ![Overview in the night shift theme](docs/screenshots/overview-night.png) |
+
+<p align="center">
+  <img src="docs/screenshots/phone-overview.png" alt="Overview on a phone" width="260">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/phone-assessment.png" alt="Assessment on a phone" width="260">
+</p>
+
+### About the demo data and the sign in
+
+Every metric, device, finding and incident shown before you load a report is a hardcoded sample that only shows how the tool works. The plant is fictional. The sign in demonstrates the admin and read only roles on a static page. It is not access control, so do not rely on it to protect anything.
+
+## What the assessment is and is not
+
+Requirement identifiers and titles follow IEC 62443-3-3. The check sentences and the weights from 1 to 3 are editorial, written for self assessment. Security levels and requirement enhancements are not reproduced, so use the licensed standard for those. Ten operational practices (incident response and physical security) are added as a separate group because 62443-3-3 does not cover them.
+
+The views under other publications are family level cross references. They show where to look in NIST SP 800-82, NERC CIP, CIS Controls and ATT&CK for ICS. They are not a clause by clause mapping and not a statement of compliance. No cross reference for CBK CORF is bundled.
+
+A score here is an aid to planning. It is not a certification or an audit opinion.
+
+## Repository layout
+
+```
+src/ics_hardening/    Python package: assess, firewall, discover, traffic, report, cli
+src/ics_hardening/data/  Control catalogue and protocol reference (JSON)
+gui/                  Dashboard, published with GitHub Pages
+examples/             Sample answers, zones file and synthetic capture
+tests/                Test suite, including Python and JavaScript parity checks
+scripts/, monitor/, tools/asset-discovery/   Earlier standalone scripts
+templates/            Policy, procedure and firewall templates
+docs/                 Implementation guides, Kuwait and GCC references
+```
+
+The standalone scripts under `scripts/` predate the package and have their own dependencies (`pip install -e ".[scripts]"`). They are kept for reference and are not covered by the test suite. Read a script before running it. The Windows and Linux hardening scripts change system settings.
+
+## Tests
+
+```bash
+pytest
+```
+
+The suite starts local Modbus and EtherNet/IP responders to test the identity probes, builds captures packet by packet to test the traffic review, checks the nftables output with the real `nft` parser when it is installed, and runs the dashboard's JavaScript under Node to confirm it produces the same scores and the same firewall rules as the Python.
+
+## Regional references
+
+- [Kuwait](docs/kuwait.md)
+- [GCC](docs/gcc.md)
+- [International frameworks](docs/framework.md)
 
 ## Contributing
 
-Contributions are welcome! Please see the [Contributing Guidelines](CONTRIBUTING.md) for details.
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Useful additions: identity probes for more protocols with a test responder for each, pcapng input, further crosswalks checked against the source publication, and vendor specific hardening notes.
 
-**Priority areas for contribution:**
-- Additional ICS protocol parsers (PROFIBUS, Foundation Fieldbus)
-- Vendor-specific hardening guides (Honeywell, Yokogawa, Emerson)
-- Cloud-connected OT security (Azure IoT Hub, AWS IoT Greengrass)
-- OT-specific threat intelligence feeds
-- Additional compliance standards (ISO 27019, IEC 62351)
-- Localization and GCC/MENA regional guidance
+To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
----
+## Licence
 
-## License
-
-This project is licensed under the MIT License, see the [LICENSE](LICENSE) file for details.
-
-## Related Resources
-
-- [CISA ICS Advisories](https://www.cisa.gov/topics/industrial-control-systems)
-- [NIST Cybersecurity Framework](https://www.nist.gov/cyberframework)
-- [ISA/IEC 62443 Standards](https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards)
-- [MITRE ATT&CK for ICS](https://attack.mitre.org/techniques/ics/)
-- [SANS ICS Security](https://www.sans.org/industrial-control-systems-security/)
-
----
+MIT. See [LICENSE](LICENSE). The bundled typefaces are under the SIL Open Font License, see `gui/fonts/LICENSE.txt`.
 
 ## Author
 
-**Ali AlEnezi (SiteQ8)**
-- GitHub: [@SiteQ8](https://github.com/SiteQ8)
-- Email: [site@hotmail.com](mailto:site@hotmail.com)
-- Location: Kuwait 🇰🇼
-
----
-
-<div align="center">
-
-
-*Aligned with NIST SP 800-82 · IEC 62443 · NERC CIP · MITRE ATT&CK for ICS · CIS Controls v8*
-
-</div>
+Ali AlEnezi, Kuwait. [github.com/SiteQ8](https://github.com/SiteQ8)

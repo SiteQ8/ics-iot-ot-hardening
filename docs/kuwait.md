@@ -25,4 +25,4 @@ Organizations should adopt and tailor international standards (e.g., NIST SP 800
 
 ---
 
-For implementation details and best practices, refer to the ICS Hardening Framework and relevant international standards.```
+For implementation details and best practices, refer to the ICS Hardening Framework and relevant international standards.
