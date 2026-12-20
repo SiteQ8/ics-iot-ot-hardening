@@ -1,11 +1,12 @@
 """Offline review of a control network capture.
 
-Reads classic pcap files without third party libraries, classifies flows by
+Reads pcap and pcapng files without third party libraries, classifies flows by
 industrial protocol and reports the operations a control engineer would want
 to know about: writes, restarts, stops and downloads, plus plain text
 administration protocols and flows that the zone plan does not allow.
 """
 
+import math
 import socket
 import struct
 from collections import Counter
@@ -56,30 +57,69 @@ class CaptureError(ValueError):
 
 
 def read_pcap(path):
-    """Yield (timestamp, linktype, frame bytes) from a classic pcap file."""
+    """Yield (timestamp, linktype, frame bytes) from a pcap or pcapng file."""
     with open(path, "rb") as fh:
-        head = fh.read(24)
-        if len(head) < 24:
-            raise CaptureError("File is too short to be a pcap capture.")
-        magic = head[:4]
-        if magic in (b"\xd4\xc3\xb2\xa1", b"\x4d\x3c\xb2\xa1"):
-            endian = "<"
-        elif magic in (b"\xa1\xb2\xc3\xd4", b"\xa1\xb2\x3c\x4d"):
-            endian = ">"
-        elif magic == b"\x0a\x0d\x0d\x0a":
-            raise CaptureError("This is a pcapng file. Convert it first: tcpdump -r in.pcapng -w out.pcap")
-        else:
-            raise CaptureError("Not a pcap file.")
-        linktype = struct.unpack(endian + "I", head[20:24])[0]
-        while True:
-            rec = fh.read(16)
-            if len(rec) < 16:
-                return
-            sec, frac, caplen, _ = struct.unpack(endian + "IIII", rec)
-            frame = fh.read(caplen)
-            if len(frame) < caplen:
-                return
-            yield sec + frac / 1e6, linktype, frame
+        data = fh.read()
+    if len(data) < 24:
+        raise CaptureError("File is too short to be a capture.")
+    magic = data[:4]
+    if magic == b"\x0a\x0d\x0d\x0a":
+        return _read_pcapng(data)
+    if magic in (b"\xd4\xc3\xb2\xa1", b"\x4d\x3c\xb2\xa1"):
+        return _read_classic(data, "<", 1e9 if magic[0] == 0x4D else 1e6)
+    if magic in (b"\xa1\xb2\xc3\xd4", b"\xa1\xb2\x3c\x4d"):
+        return _read_classic(data, ">", 1e9 if magic[3] == 0x4D else 1e6)
+    raise CaptureError("Not a pcap or pcapng file.")
+
+
+def _read_classic(data, endian, ticks):
+    linktype = struct.unpack_from(endian + "I", data, 20)[0]
+    pos = 24
+    while pos + 16 <= len(data):
+        sec, frac, caplen, _ = struct.unpack_from(endian + "IIII", data, pos)
+        pos += 16
+        if pos + caplen > len(data):
+            return
+        yield sec + frac / ticks, linktype, data[pos : pos + caplen]
+        pos += caplen
+
+
+def _read_pcapng(data):
+    endian, pos = "<", 0
+    interfaces = []  # (linktype, ticks per second), reset at each section
+    while pos + 12 <= len(data):
+        block_type = struct.unpack_from(endian + "I", data, pos)[0]
+        if block_type == 0x0A0D0D0A:
+            endian = "<" if data[pos + 8 : pos + 12] == b"\x4d\x3c\x2b\x1a" else ">"
+            interfaces = []
+        length = struct.unpack_from(endian + "I", data, pos + 4)[0]
+        if length < 12 or pos + length > len(data):
+            return
+        body = data[pos + 8 : pos + length - 4]
+        if block_type == 1 and len(body) >= 8:
+            interfaces.append((struct.unpack_from(endian + "H", body, 0)[0], _tsresol(body[8:], endian)))
+        elif block_type == 6 and len(body) >= 20:
+            iface, high, low, caplen, _ = struct.unpack_from(endian + "IIIII", body, 0)
+            if iface < len(interfaces) and 20 + caplen <= len(body):
+                linktype, ticks = interfaces[iface]
+                yield ((high << 32) | low) / ticks, linktype, body[20 : 20 + caplen]
+        elif block_type == 3 and len(body) >= 4 and interfaces:
+            yield 0.0, interfaces[0][0], body[4:]
+        pos += length
+
+
+def _tsresol(options, endian):
+    """Ticks per second from the if_tsresol option, microseconds when absent."""
+    pos = 0
+    while pos + 4 <= len(options):
+        code, length = struct.unpack_from(endian + "HH", options, pos)
+        if code == 0:
+            break
+        if code == 9 and length >= 1:
+            value = options[pos + 4]
+            return float(2 ** (value & 0x7F)) if value & 0x80 else float(10**value)
+        pos += 4 + length + (-length % 4)
+    return 1e6
 
 
 def decode(linktype, frame):
@@ -209,7 +249,7 @@ def analyse(frames, plan=None):
         "kind": "ics-hardening/traffic-review",
         "packets": packets,
         "decoded": decoded,
-        "duration_seconds": round((last - first), 3) if packets else 0,
+        "duration_seconds": math.floor((last - first) * 1000 + 0.5) / 1000 if packets else 0,
         "protocols": [{"protocol": k, "packets": v} for k, v in protocols.most_common()],
         "flows": [
             {

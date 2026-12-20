@@ -42,15 +42,45 @@ def test_committed_sample_matches_the_generator(capture):
 
 
 def test_rejects_other_files(tmp_path):
-    for name, content in (
-        ("a.pcap", b"hello world, not a capture at all"),
-        ("b.pcapng", b"\x0a\x0d\x0d\x0a" + b"\0" * 28),
-        ("c.pcap", b"\0\0"),
-    ):
+    for name, content in (("a.pcap", b"hello world, not a capture at all"), ("c.pcap", b"\0\0")):
         path = tmp_path / name
         path.write_bytes(content)
         with pytest.raises(traffic.CaptureError):
             list(traffic.read_pcap(path))
+
+
+def pcapng(frames, endian="<", tsresol=None):
+    """A minimal pcapng file: section header, one Ethernet interface, enhanced packet blocks."""
+
+    def block(kind, body):
+        body += b"\0" * (-len(body) % 4)
+        return struct.pack(endian + "II", kind, len(body) + 12) + body + struct.pack(endian + "I", len(body) + 12)
+
+    options = (
+        b"" if tsresol is None else struct.pack(endian + "HHB3x", 9, 1, tsresol) + struct.pack(endian + "HH", 0, 0)
+    )
+    out = block(0x0A0D0D0A, struct.pack(endian + "IHHq", 0x1A2B3C4D, 1, 0, -1))
+    out += block(1, struct.pack(endian + "HHI", 1, 0, 65535) + options)
+    for ticks, data in frames:
+        out += block(6, struct.pack(endian + "IIIII", 0, ticks >> 32, ticks & 0xFFFFFFFF, len(data), len(data)) + data)
+    return out
+
+
+@pytest.mark.parametrize("endian", ["<", ">"])
+def test_pcapng_gives_the_same_review_as_pcap(tmp_path, capture, endian):
+    classic = list(traffic.read_pcap(capture))
+    path = tmp_path / "sample.pcapng"
+    path.write_bytes(pcapng([(round(ts * 1e6), frame) for ts, _, frame in classic], endian))
+    plan = firewall.default_plan("10.100.0.0/16")
+    assert traffic.analyse(traffic.read_pcap(path), plan) == traffic.analyse(iter(classic), plan)
+
+
+def test_pcapng_nanosecond_resolution(tmp_path):
+    data = sample.frame("10.0.0.1", "10.0.0.2", 40000, 502, sample.modbus(6))
+    path = tmp_path / "ns.pcapng"
+    path.write_bytes(pcapng([(5_000_000_000, data), (7_500_000_000, data)], tsresol=9))
+    review = traffic.analyse(traffic.read_pcap(path))
+    assert review["duration_seconds"] == 2.5 and review["findings"][0]["count"] == 2
 
 
 def test_truncated_and_non_ip_frames_are_skipped():

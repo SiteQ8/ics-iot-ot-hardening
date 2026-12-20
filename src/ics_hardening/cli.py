@@ -410,7 +410,7 @@ def comply(standard, input_file, output):
 
 
 @click.command()
-@click.option("--pcap", type=click.Path(exists=True, dir_okay=False), help="Capture file to review (classic pcap).")
+@click.option("--pcap", type=click.Path(exists=True, dir_okay=False), help="Capture file to review (pcap or pcapng).")
 @click.option("--interface", "-i", help="Capture live from this interface instead (Linux, needs root).")
 @click.option(
     "--duration", type=click.IntRange(1, 86400), default=60, show_default=True, help="Seconds of live capture."
