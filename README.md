@@ -18,7 +18,7 @@ There are two parts. The command line tools do the work on your network. The das
 
 **[Open the dashboard](https://siteq8.github.io/ics-iot-ot-hardening/gui/)** (demo sign in: `admin` / `ICS@Secure2025`, or `analyst` / `OT@View2025` for the read only role)
 
-![Overview: incidents by priority, the plant by Purdue level and the assessment score](docs/screenshots/overview.png)
+![Overview: incidents by priority, the plant map and the assessment score](docs/screenshots/overview.png)
 
 ## What it does
 
@@ -117,7 +117,7 @@ It opens on sample data for a fictional plant, labelled as such. **Load a report
 
 | Section | Contents |
 |---|---|
-| Overview | Incidents by priority, devices and findings per Purdue level, assessment score by requirement group |
+| Overview | Incidents by priority, a plant map of devices and allowed conduits by Purdue level, assessment score and the largest gaps |
 | Assessment | All 61 controls with live scoring, export for the command line |
 | Compliance | The assessment regrouped under other publications |
 | Network | Zone plan and firewall rules, identical to the command line output |
