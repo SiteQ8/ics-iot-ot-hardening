@@ -1,0 +1,5 @@
+Barlow and Barlow Semi Condensed: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+IBM Plex Mono: Copyright 2017 IBM Corp. with Reserved Font Name "Plex"
+
+Both families are licensed under the SIL Open Font License, Version 1.1.
+https://openfontlicense.org

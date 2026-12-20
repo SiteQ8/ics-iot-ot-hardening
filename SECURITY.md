@@ -1,36 +1,30 @@
-# Security Policy
+# Security policy
 
-## Supported Versions
+## Supported versions
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 2.0.x   | ✅ Current         |
-| 1.x.x   | ⚠️ Critical fixes  |
-| < 1.0   | ❌ Unsupported     |
+| Version | Status |
+|---|---|
+| 3.x | Supported |
+| 2.x and earlier | Not supported |
 
-## Reporting a Vulnerability
+## Reporting a vulnerability
 
-If you discover a security vulnerability in this framework, please report it responsibly:
+Please do not open a public issue for a vulnerability in these tools.
 
-1. **DO NOT** open a public GitHub issue for security vulnerabilities
-2. Email: [site@hotmail.com](mailto:site@hotmail.com) with subject "SECURITY: [Brief Description]"
-3. Include: vulnerability description, reproduction steps, potential impact, and suggested fix
-4. You will receive an acknowledgment within 48 hours
-5. We will work with you to understand and address the issue
+1. Email [site@hotmail.com](mailto:site@hotmail.com) with the subject "SECURITY" and a short description.
+2. Include what is affected, steps to reproduce, the impact you expect and a suggested fix if you have one.
+3. You will get an acknowledgement within 48 hours, and we will agree a disclosure date with you.
 
-## Disclaimer
+## Using the tools responsibly
 
-This framework provides security tools for authorized testing and hardening of ICS/OT environments only. Always:
-- Obtain written authorization before scanning any network
-- Test in development/lab environments before production deployment
-- Follow your organization's change management procedures
-- Ensure all testing complies with local laws and regulations
+These tools are for authorised assessment and hardening of control system environments.
 
-## Security Best Practices
+- Get written authorisation before scanning any network, and tell operations when you will do it.
+- Try every command in a lab or on a capture file before using it near a live process.
+- Follow your organisation's change management for anything that touches a firewall or a host.
+- Scan results, inventories and captures describe your network in detail. Store them accordingly.
+- Review generated firewall rules before applying them.
 
-When using this framework:
-- Run with minimum required privileges
-- Store scan reports securely (they contain sensitive network data)
-- Use environment variables for credentials, never hardcode
-- Keep the framework and all dependencies updated
-- Review generated firewall rules before applying to production
+## What the dashboard sign in is
+
+The dashboard is a static page. Its sign in screen demonstrates two roles and is not access control. If you host the dashboard with your own data loaded, put it behind real authentication.

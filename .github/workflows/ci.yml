@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.9", "3.10", "3.11", "3.12"]
+        python-version: ["3.9", "3.11", "3.13"]
 
     steps:
       - uses: actions/checkout@v4
@@ -24,6 +24,11 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
+      # The parity tests run the dashboard's JavaScript.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
@@ -31,17 +36,16 @@ jobs:
 
       - name: Lint with flake8
         run: |
-          flake8 src/ --count --select=E9,F63,F7,F82 --show-source --statistics
-          flake8 src/ --count --exit-zero --max-complexity=10 --max-line-length=120 --statistics
+          flake8 src/ tests/
 
       - name: Format check with black
-        run: black --check src/
+        run: black --check src/ tests/
 
       - name: Security scan with bandit
         run: bandit -r src/ -ll
 
       - name: Test with pytest
-        run: pytest tests/ -v --tb=short
+        run: pytest
 
   docker:
     runs-on: ubuntu-latest
