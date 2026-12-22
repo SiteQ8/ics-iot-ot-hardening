@@ -176,7 +176,7 @@
 
   views.assessment = function () {
     var r = result(), ro = readOnly();
-    var html = '<p class="lede">Mark each requirement for the system under consideration. Unanswered items are left out of the score, so a part finished assessment is not flattered or punished.' +
+    var html = '<p class="lede">Mark each requirement for the system under consideration. Unanswered items are left out of the score.' +
       (ro ? ' You are signed in as analyst, so answers are read only.' : '') + '</p>' +
       '<div class="scorebar"><div class="now"><b id="live-score">' + pct(r.score) + '</b><span class="small" id="live-counts"></span></div><div class="actions">' +
       '<button class="btn" data-act="export-answers">Export for the command line</button><button class="btn line" data-act="work-list">Download work list</button>' +
@@ -255,7 +255,7 @@
       '</section><section class="panel"><h3>Zones</h3><table class="data"><thead><tr><th>Level</th><th>Zone</th><th>Subnet</th></tr></thead><tbody>' +
       p.zones.map(function (z) { return '<tr><td><b>' + z.level + '</b></td><td>' + z.name + '</td><td class="mono">' + z.cidr + '</td></tr>'; }).join('') +
       '</tbody></table></section></div>' +
-      '<section class="panel"><div class="panel-head"><h3>Generated rules</h3><span class="small quiet">Review before use and test in a maintenance window</span></div><pre class="out" id="rules" tabindex="0">' + esc(rules) + '</pre></section></div>';
+      '<section class="panel"><div class="panel-head"><h3>Firewall rules</h3><span class="small quiet">Review before use and test in a maintenance window</span></div><pre class="out" id="rules" tabindex="0">' + esc(rules) + '</pre></section></div>';
   };
 
   views.protocols = function () {
@@ -455,7 +455,7 @@
   }
   function showTraffic(review) {
     state.incidents = (review.findings || []).map(function (f) {
-      return { time: 'From capture', severity: /^(critical|high|medium|low)$/.test(f.severity) ? f.severity : 'low', title: String(f.text || ''), detail: (f.count || 0) + ' packets, ' + String(f.type || '').replace('-', ' ') };
+      return { time: 'From capture', severity: /^(critical|high|medium|low)$/.test(f.severity) ? f.severity : 'low', title: String(f.text || ''), detail: (f.count || 0) + (f.count === 1 ? ' packet, ' : ' packets, ') + String(f.type || '').replace('-', ' ') };
     });
     state.traffic = { packets: Number(review.packets) || 0, duration: Number(review.duration_seconds) || 0, flows: (review.flows || []).length,
       protocols: (review.protocols || []).slice(0, 6).map(function (x) { return { protocol: String(x.protocol), packets: Number(x.packets) || 0 }; }) };
@@ -579,6 +579,18 @@
     });
     document.querySelectorAll('[data-demo]').forEach(function (b) { b.addEventListener('click', function () { enter(b.dataset.demo); }); });
     $('signout').addEventListener('click', leave);
+    // The tour walks through the overview, so it opens the sample plant first.
+    document.addEventListener('click', function (e) {
+      var button = e.target.closest && e.target.closest('[data-tour]');
+      if (!button) return;
+      $('shell').classList.remove('menu-open');
+      if (state.role && current() === 'overview') return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      history.replaceState(null, '', '#overview');
+      if (state.role) render(); else enter('admin');
+      window.scrollTo(0, 0);
+      setTimeout(function () { button.click(); }, 0);
+    }, true);
     $('menu').addEventListener('click', function () {
       var open = $('shell').classList.toggle('menu-open');
       $('menu').setAttribute('aria-expanded', String(open));

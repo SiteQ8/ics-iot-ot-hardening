@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- An About page, a note on the first visit and a short tour of the dashboard.
+
+### Changed
+- `templates/` listed policies, procedures and firewall files that were never in the repository. The three pages are now outlines that stand on their own, and the firewall page gives the commands that write the rules.
+- `docs/framework.md` points to version 2.0 of the NIST Cybersecurity Framework and to the 2018 edition of the OWASP IoT list. `docs/gcc.md` lists the control system standard of Qatar.
+- `scripts/setup.sh` no longer mentions files that do not exist.
+
 ## [3.1.0] - 2026-12-20
 
 ### Added

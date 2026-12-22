@@ -1,22 +1,23 @@
+<!-- logo -->
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/lockup-dark.png">
-    <img src="docs/brand/lockup-light.png" alt="ICS/IoT/OT Hardening Framework" width="520">
+    <source media="(prefers-color-scheme: dark)" srcset="gui/about/logo-dark.svg">
+    <img src="gui/about/logo.svg" height="84" alt="ICS/IoT/OT Hardening Framework">
   </picture>
 </p>
+<!-- /logo -->
 
-<p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-16202b.svg" alt="MIT licence"></a>
-  <a href="https://github.com/SiteQ8/ics-iot-ot-hardening/releases"><img src="https://img.shields.io/github/v/release/SiteQ8/ics-iot-ot-hardening?color=1d5fbf&label=release" alt="Latest release"></a>
-  <a href="https://github.com/SiteQ8/ics-iot-ot-hardening/actions/workflows/ci.yml"><img src="https://github.com/SiteQ8/ics-iot-ot-hardening/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
-  <img src="https://img.shields.io/badge/python-3.10%20or%20later-16202b.svg" alt="Python 3.10 or later">
-</p>
+# ICS/IoT/OT Hardening Framework
+
+[![MIT licence](https://img.shields.io/badge/licence-MIT-16202b.svg)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/SiteQ8/ics-iot-ot-hardening?color=1d5fbf&label=release)](https://github.com/SiteQ8/ics-iot-ot-hardening/releases)
+[![Tests](https://github.com/SiteQ8/ics-iot-ot-hardening/actions/workflows/ci.yml/badge.svg)](https://github.com/SiteQ8/ics-iot-ot-hardening/actions/workflows/ci.yml)
 
 A toolkit for people who secure industrial control systems. It scores a plant against IEC 62443-3-3, drafts firewall rules for its Purdue zones, identifies devices with read only probes, and reviews network captures for the operations that matter on a control network: writes, stops, restarts and downloads.
 
-There are two parts. The command line tools do the work on your network. The dashboard, a static page that runs offline, lets you fill in the assessment and read the results.
+There are two parts. The command line tools do the work on your network. The dashboard is a static page that runs offline, where you fill in the assessment and read the results.
 
-**[Open the dashboard](https://siteq8.github.io/ics-iot-ot-hardening/gui/)** (demo sign in: `admin` / `ICS@Secure2025`, or `analyst` / `OT@View2025` for the read only role)
+**[Open the dashboard](https://siteq8.github.io/ics-iot-ot-hardening/gui/)** and enter with one of its two buttons, or sign in as `admin` / `ICS@Secure2025`, or as `analyst` / `OT@View2025` for the read only role.
 
 ![Sign in page with the plant map](docs/screenshots/signin.png)
 
@@ -36,13 +37,13 @@ There are two parts. The command line tools do the work on your network. The das
 
 ## Safety
 
-Control systems do not tolerate careless scanning, so the tools are conservative by design.
+A careless scan can stop a control system, so the tools hold back:
 
 - Nothing writes to a device. The probes open a TCP connection and close it, or send a request the protocol defines as an identity query.
 - Scanning asks you to confirm authorisation, refuses public address ranges unless you pass `--allow-public`, and stops at 1,024 addresses per run.
 - `ics-monitor` only listens. The safest way to use it is on a capture file taken from a span port.
 - `ics-harden harden` writes a plan. It never changes a host or a device.
-- Generated firewall rules are a draft for review. Test them in a maintenance window before they go near a live process.
+- The firewall rules are a draft for review. Test them in a maintenance window before they go near a live process.
 
 ## Install
 
@@ -130,7 +131,7 @@ It opens on sample data for a fictional plant, labelled as such. **Load a report
 | SNMP | Version and community string checks against your policy |
 | Settings | Display, scan defaults, SNMP policy, alert thresholds |
 
-The display follows high performance HMI practice. Normal conditions are grey, colour is kept for what needs attention, and each priority has its own shape so colour never carries the meaning alone. There is a night shift theme.
+The colours follow the practice of good operator screens. Normal is grey, colour is kept for what needs attention, and each priority has a shape of its own for those who do not see the colour. There is a dark theme for the night shift.
 
 | Assessment | Network |
 |---|---|
@@ -167,11 +168,11 @@ gui/                  Dashboard, served by GitHub Pages from the main branch und
 examples/             Sample answers, zones file and synthetic capture
 tests/                Test suite, including Python and JavaScript parity checks
 scripts/, monitor/, tools/asset-discovery/   Earlier standalone scripts
-templates/            Policy, procedure and firewall templates
+templates/            Outlines for policies and procedures, and how to write the firewall rules
 docs/                 Implementation guides, Kuwait and GCC references
 ```
 
-The standalone scripts under `scripts/` predate the package and have their own dependencies (`pip install -e ".[scripts]"`). They are kept for reference and are not covered by the test suite. Read a script before running it. The Windows and Linux hardening scripts change system settings.
+The standalone scripts under `scripts/` are older than the package and have their own dependencies (`pip install -e ".[scripts]"`). They are kept for reference and are not covered by the test suite. Read a script before running it. The Windows and Linux hardening scripts change system settings.
 
 ## Tests
 
@@ -193,10 +194,50 @@ Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Useful additi
 
 To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
+<!-- about -->
+## The author and the book
+
+<a href="https://cyberingulf.3li.info/"><img src="gui/about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
+
+ICS/IoT/OT Hardening Framework is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
+
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When a protocol is added, or a new rule for reading captures, the pages on monitoring and on industrial protocols are read again beside the tool. It adds:
+
+- The zones and conduits of a plant written as rules for three kinds of firewall (chapter 8, Network and Cloud Security, Residency and Sovereignty)
+- A made up plant for the exercise on zones and conduits, with a warning for every conduit that goes around the DMZ (chapter 14, Critical Infrastructure and Operational Technology)
+- A plain sentence to check on site for each of the 51 requirements of IEC 62443-3-3 (chapter 14, Critical Infrastructure and Operational Technology)
+- A capture with writes and stops sent to controllers, from which an analyst learns what to watch for (chapter 19, Security Operations, Threat Intelligence and Incident Response)
+
+The [About page](https://siteq8.github.io/ics-iot-ot-hardening/gui/about/) shows where each of these lands in the book.
+
+<br clear="both">
+
+<div dir="rtl">
+
+## عن الأداة والكتاب
+
+<a href="https://gulfcyber.3li.info/"><img src="gui/about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+
+أدوات لمن يؤمن أنظمة التحكم الصناعي، تقيس المنشأة على متطلبات IEC 62443-3-3 وتكتب قواعد جدار الحماية لمناطقها وتراجع الحزم الملتقطة من شبكتها.
+
+أعدها [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+
+تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+
+حين يضاف إلى الأداة بروتوكول صناعي أو قاعدة لقراءة الحزم، يراجع عليها قسم المراقبة وقسم البروتوكولات في فصل الأنظمة الصناعية.
+
+- مناطق المصنع وقنواته مكتوبة قواعد لثلاثة أنواع من جدران الحماية (الفصل 7، أمن الشبكات)
+- مصنع مختلق تحل عليه تمارين المناطق والقنوات، ومعه تنبيه إلى كل قناة تتجاوز المنطقة المحايدة (الفصل 12، أمن الأنظمة الصناعية وإنترنت الأشياء)
+- جملة فحص واضحة لكل متطلب من متطلبات IEC 62443-3-3، وعددها 51 متطلبا (الفصل 12، أمن الأنظمة الصناعية وإنترنت الأشياء)
+- حزم ملتقطة فيها أوامر كتابة وإيقاف وصلت إلى وحدات التحكم، يتعلم منها المحلل ما يراقبه (الفصل 14، مراقبة الأمن والعمليات الأمنية)
+
+في [صفحة عن الأداة](https://siteq8.github.io/ics-iot-ot-hardening/gui/about/ar/) موضع كل إضافة من فصول الكتاب.
+
+<br clear="both">
+
+</div>
+<!-- /about -->
+
 ## Licence
 
 MIT. See [LICENSE](LICENSE). The bundled typefaces are under the SIL Open Font License, see `gui/fonts/LICENSE.txt`.
-
-## Author
-
-Ali AlEnezi, Kuwait. [github.com/SiteQ8](https://github.com/SiteQ8)

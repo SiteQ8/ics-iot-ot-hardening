@@ -6,7 +6,7 @@ import subprocess
 from ics_hardening import __version__
 from .conftest import ROOT
 
-BINARY = {".png", ".woff2", ".pcap", ".ico"}
+BINARY = {".png", ".jpg", ".webp", ".woff2", ".pcap", ".ico"}
 
 
 def tracked_text():
