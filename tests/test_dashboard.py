@@ -98,6 +98,13 @@ def test_no_remote_requests_in_the_dashboard():
         assert len(loads) <= len(links), f"{path.name} loads a remote resource"
 
 
+def test_the_network_and_the_rule_format_are_not_cut_in_a_narrow_window():
+    css = (GUI / "app.css").read_text(encoding="utf-8")
+    narrow = css.split("@media (max-width:1080px){", 1)[1].split("@media", 1)[0]
+    assert ".form.wide{grid-template-columns:repeat(2,minmax(0,1fr))}" in narrow
+    assert ".form.wide .actions{grid-column:1/-1}" in narrow      # the buttons go under the two fields
+
+
 @node
 def test_capture_review_is_identical(tmp_path):
     from ics_hardening import traffic

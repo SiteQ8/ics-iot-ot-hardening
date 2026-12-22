@@ -14,6 +14,7 @@
 - The terminal and the HTML report round a score as the dashboard does. 62.5 was 62 in one and 63 in the other.
 - `docs/kuwait.md` lists the Cyber and Operational Resilience Framework of the Central Bank of Kuwait, which took the place of the framework of 2020.
 - On a phone the inventory shows the whole finding.
+- In a window narrower than 1080 pixels the Network page shows the whole base network and the whole name of the rule format. Both used to be cut.
 
 ## [3.1.0] - 2026-12-20
 
