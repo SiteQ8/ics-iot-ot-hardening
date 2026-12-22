@@ -201,10 +201,10 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ICS/IoT/OT Hardening Framework is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When a protocol is added, or a new rule for reading captures, the pages on monitoring and on industrial protocols are read again beside the tool. It adds:
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). The book’s pages on monitoring and on industrial protocols grow whenever the tool learns a new protocol or a new rule for reading captures. It adds:
 
 - The zones and conduits of a plant written as rules for three kinds of firewall (chapter 8, Network and Cloud Security, Residency and Sovereignty)
-- A made up plant for the exercise on zones and conduits, with a warning for every conduit that goes around the DMZ (chapter 14, Critical Infrastructure and Operational Technology)
+- A made-up plant for the exercise on zones and conduits, with a warning for every conduit that goes around the DMZ (chapter 14, Critical Infrastructure and Operational Technology)
 - A plain sentence to check on site for each of the 51 requirements of IEC 62443-3-3 (chapter 14, Critical Infrastructure and Operational Technology)
 - A capture with writes and stops sent to controllers, from which an analyst learns what to watch for (chapter 19, Security Operations, Threat Intelligence and Incident Response)
 
@@ -224,10 +224,10 @@ The [About page](https://siteq8.github.io/ics-iot-ot-hardening/gui/about/) shows
 
 تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
 
-حين يضاف إلى الأداة بروتوكول صناعي أو قاعدة لقراءة الحزم، يراجع عليها قسم المراقبة وقسم البروتوكولات في فصل الأنظمة الصناعية.
+يتسع كلام الكتاب عن مراقبة المصانع وبروتوكولاتها كلما عرفت الأداة بروتوكولا جديدا أو قاعدة جديدة لقراءة الحزم.
 
 - مناطق المصنع وقنواته مكتوبة قواعد لثلاثة أنواع من جدران الحماية (الفصل 7، أمن الشبكات)
-- مصنع مختلق تحل عليه تمارين المناطق والقنوات، ومعه تنبيه إلى كل قناة تتجاوز المنطقة المحايدة (الفصل 12، أمن الأنظمة الصناعية وإنترنت الأشياء)
+- مصنع مختلق تحل عليه تمارين المناطق والقنوات، مع تنبيه إلى كل قناة تتجاوز المنطقة المحايدة (الفصل 12، أمن الأنظمة الصناعية وإنترنت الأشياء)
 - جملة فحص واضحة لكل متطلب من متطلبات IEC 62443-3-3، وعددها 51 متطلبا (الفصل 12، أمن الأنظمة الصناعية وإنترنت الأشياء)
 - حزم ملتقطة فيها أوامر كتابة وإيقاف وصلت إلى وحدات التحكم، يتعلم منها المحلل ما يراقبه (الفصل 14، مراقبة الأمن والعمليات الأمنية)
 
