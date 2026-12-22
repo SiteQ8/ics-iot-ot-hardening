@@ -1,40 +1,15 @@
-# Operational Procedures Templates
+# Procedures for a control system site
 
-This directory contains procedural templates for day-to-day operations and emergency workflows in ICS/OT environments.
+An outline of the procedures that put the [policies](policies.md) into practice. Each one should fit on a page or two, name the people who carry it out, and be tried once before it is needed.
 
-## Files
+| Procedure | What it should hold |
+|---|---|
+| Backup and recovery | What is copied, including controller programs and configurations, how often, where it is kept and when a restore was last tried |
+| Maintenance | The checks before work starts, the permit, and how the system is handed back |
+| Remote access | How a vendor asks for access, who approves it, for how long, through which gateway and how the session is recorded |
+| Patching | The steps from assessment to test, standby and production, and how to go back |
+| Incident handling | The first hour, who is told, what may be switched off and what must not be |
+| Change requests | The form, the review and the check after the change |
+| Adding and removing devices | The entry in the inventory, the zone, the accounts, and how a device is wiped before it leaves |
 
-- backup-and-recovery-procedure.md
-  - Step-by-step procedure for system and data backups
-  - Includes schedule, verification, and restoration tests
-
-- maintenance-procedure.md
-  - Guidelines for routine maintenance of ICS devices
-  - Covers pre-maintenance checks, authorization, and safety protocols
-
-- remote-access-procedure.md
-  - Secure remote access workflow for engineers and vendors
-  - Details VPN, jump host, MFA, and session recording steps
-
-- patch-deployment-procedure.md
-  - Standard operating procedure for patch testing and deployment
-  - Defines stages: assessment, dev test, staging, production, and rollback
-
-- incident-response-procedure.md
-  - Detailed playbook for ICS incident handling
-  - Includes escalation matrix, communication templates, and forensic steps
-
-- change-control-procedure.md
-  - Workflow for requesting, approving, and implementing changes
-  - Templates for change request forms and post-implementation reviews
-
-- asset-onboarding-offboarding.md
-  - Procedure for adding or removing ICS assets from the network
-  - Covers inventory updates, access controls, and decommissioning steps
-
-## Usage
-
-1. Select the relevant procedure template.
-2. Fill in organization-specific details (systems, contacts, schedules).
-3. Validate with operations, engineering, and safety teams.
-4. Train staff and integrate into operational playbooks.
+Walk through each procedure with the operators on shift. They know which steps the process will not allow.

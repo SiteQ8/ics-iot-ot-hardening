@@ -1,6 +1,6 @@
 # ICS Network Segmentation Guide (Purdue Model)
 
-This guide provides step-by-step instructions and ready-to-use templates to implement secure network segmentation for Industrial Control Systems using the Purdue Enterprise Reference Architecture.
+How to split a control network by the Purdue model, with rules to start from. `ics-harden network` writes the rules for a real firewall from a zone plan.
 
 ## 1. Architecture Overview
 
@@ -114,6 +114,6 @@ log: all denies
 - [ ] Remote access uses MFA and recorded sessions
 - [ ] Data diode applied where one-way flows are sufficient
 
-## 9. Example Configs
+## 9. Rules for a Real Firewall
 
-Sample vendor-neutral pseudo-configs provided in `templates/firewall-rules/`.
+[templates/firewall-rules](../../templates/firewall-rules/templates.md) has the commands that write them for iptables, nftables and Cisco ASA.

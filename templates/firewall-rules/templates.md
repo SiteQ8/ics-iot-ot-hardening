@@ -1,38 +1,22 @@
-# Firewall Configuration Templates
+# Firewall rules
 
-This directory contains vendor-neutral and vendor-specific firewall rule templates to implement the network segmentation and boundary protection described in the ICS hardening framework.
+The rules are written from the zone plan, so the plan and the firewall say the same.
 
-## Files
+```bash
+# The default Purdue plan with an industrial DMZ
+ics-harden network --cidr 10.100.0.0/16 --format iptables > ics-zones.sh
+ics-harden network --cidr 10.100.0.0/16 --format nftables > ics-zones.nft
+ics-harden network --cidr 10.100.0.0/16 --format asa > ics-zones.txt
 
-- purdue-model.yaml
-  - YAML template defining zones and conduits according to the Purdue model.
-  - Used by `firewall-generator.py` to generate rule sets.
+# Your own zones and conduits
+cp examples/zones.example.yml zones.yml
+ics-harden network --zones zones.yml --format nftables > ics-zones.nft
+```
 
-- palo-alto-example.conf
-  - Palo Alto Networks firewall rules in configuration CLI format.
-  - Includes sample policies for Enterprise to DMZ, DMZ to Operations, and ICS zones.
+The same plan can be edited on the Network page of the dashboard, which also exports the zones file.
 
-- checkpoint-example.fws
-  - Check Point firewall policy script for ICS segmentation.
-  - Demonstrates best practices for rule naming, logging, and default-deny policies.
+Before the rules go to a firewall:
 
-- fortinet-example.conf
-  - FortiGate firewall configuration snippet.
-  - Illustrates policy definitions, address objects, and logging settings.
-
-- aws-nacl-example.json
-  - AWS Network ACL JSON template for cloud-based ICS network segmentation.
-  - Defines inbound/outbound rules and subnet associations.
-
-- gcp-fw-example.yaml
-  - Google Cloud Firewall rule template.
-  - Uses Terraform syntax to define VPC firewall rules aligned with ICS zones.
-
-## Usage
-
-1. Review and customize the `purdue-model.yaml` to match your network zones.
-2. Run `firewall-generator.py`:
-   ```bash
-   python3 firewall-generator.py purdue-model.yaml --format palo_alto -o palo.conf
-   ```
-3. Import the generated configuration into your firewall management console.
+1. Read the review that comes with the plan. It names conduits that go around the DMZ, skip a level or carry a fieldbus protocol across the DMZ.
+2. Compare the conduits with what the plant really uses. A capture from a span port and `ics-monitor` show the flows the plan does not allow.
+3. Load the rules in a maintenance window, with the operators present and the old configuration at hand.

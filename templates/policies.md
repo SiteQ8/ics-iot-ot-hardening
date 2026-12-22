@@ -1,40 +1,15 @@
-# Security Policy Templates
+# Policies for a control system site
 
-This directory hosts policy templates to define and enforce security requirements for ICS/OT environments.
+An outline of the policies a plant usually needs and what each one should settle. The texts are for the site to write, because they depend on who runs it and on what the process allows.
 
-## Files
+| Policy | What it should settle |
+|---|---|
+| Access control | The roles, what each may do on each system, and who approves a new right |
+| Passwords and authentication | Length and lockout, where a second factor is required, and what to do on devices that cannot meet the rule |
+| Change management | Who asks, who approves, how a change is tested and how it is taken back |
+| Incident response | Who is called, who may stop the process, how evidence is kept and when to report |
+| Logging and monitoring | Which systems send their logs, how long they are kept and who reads the alerts |
+| Patches and vulnerabilities | How a patch is judged, tested and scheduled, and what is done where it cannot be applied |
+| Acceptable use | Removable media, personal devices and software on control system machines |
 
-- access-control-policy.md
-  - Template for Role-Based Access Control (RBAC) policies
-  - Defines user roles, permissions matrix, and approval workflows
-
-- password-policy.md
-  - Password and authentication policy
-  - Specifies complexity, expiration, lockout, and multi-factor requirements
-
-- change-management-policy.md
-  - Change management and configuration control policy
-  - Describes request, approval, testing, and rollback procedures
-
-- incident-response-policy.md
-  - ICS-specific incident response policy
-  - Outlines detection, reporting, containment, eradication, and recovery steps
-
-- logging-and-monitoring-policy.md
-  - Logging retention and monitoring policy
-  - Defines log sources, retention periods, alert thresholds, and review cadence
-
-- patch-management-policy.md
-  - Vulnerability and patch management policy
-  - Details patch evaluation, testing, deployment scheduling, and exception handling
-
-- acceptable-use-policy.md
-  - Guidelines for acceptable use of ICS/OT systems
-  - Prohibits unauthorized software, removable media, and external connectivity
-
-## Usage
-
-1. Copy the relevant policy template into your organization’s policy repository.
-2. Customize sections marked with `{{ }}` placeholders.
-3. Review and approve through governance committees.
-4. Publish and communicate to stakeholders for implementation and compliance.
+Have operations and safety read each policy before it is signed, and review it after every incident.

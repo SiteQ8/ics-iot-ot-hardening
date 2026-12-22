@@ -1,6 +1,6 @@
-# GCC IoT/ICS/OT Cybersecurity Resources
+# Industrial cybersecurity rules in the GCC
 
-This document provides verified links to publicly available Industrial Control Systems (ICS), Operational Technology (OT), and Internet of Things (IoT) cybersecurity frameworks and guidelines across GCC countries.
+Public documents of the GCC states that apply to industrial control systems (ICS), operational technology (OT) and the internet of things (IoT). Kuwait has [a page of its own](kuwait.md).
 
 ## Saudi Arabia
 
@@ -16,10 +16,14 @@ This document provides verified links to publicly available Industrial Control S
 
 ## Qatar
 
+- **Industrial Control Systems Security Standard**  
+  The national standard for control systems, a companion of the National Information Assurance Standard. Both were updated in the framework announced in 2019.  
+  Web: https://www.mot.gov.qa/en/news/motc-announces-version-3-national-information-assurance-policy-0
+
 - **National Cyber Security Strategy 2024-2030**  
   Qatar’s strategy addressing critical infrastructure resilience and emerging technology security.  
   PDF: https://ncsa.gov.qa/sites/default/files/2024-09/StrategyM9%20-%20Eng%20OL_0.pdf
 
-## Identified Gap
+## What is missing
 
-No publicly accessible, GCC-wide or other member-state-specific IoT/ICS/OT cybersecurity guidelines beyond the above were found. Organizations should adopt international standards (e.g., NIST SP 800-82, IEC 62443) and coordinate with national CERTs for detailed OT/ICS requirements.  
+No document for the whole GCC was found, and none written for control systems in Bahrain or Oman. Use NIST SP 800-82 and IEC 62443 there, and ask the national authority what it expects.

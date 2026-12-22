@@ -1,6 +1,6 @@
-# Kuwait IoT/ICS/OT Cybersecurity References
+# Industrial cybersecurity rules in Kuwait
 
-This document compiles publicly available resources and frameworks relevant to securing Industrial Control Systems (ICS), Operational Technology (OT), and Internet of Things (IoT) deployments in Kuwait. Where no Kuwait-specific guidance exists, this is noted as a gap.
+Public documents that apply to industrial control systems (ICS), operational technology (OT) and the internet of things (IoT) in Kuwait, and what is still missing.
 
 ## Central Bank of Kuwait (CBK)
 
@@ -24,11 +24,9 @@ This document compiles publicly available resources and frameworks relevant to s
   Issued by the National Cyber Security Center under Decision No. 2 of 2026, with a compliance deadline of 5 October 2027. They are a national baseline and apply to control system operators as to other entities in scope.  
   No official reference page was available when this file was last updated, so the text should be obtained from the NCSC. An open readiness toolkit by the same author is at https://knbcc.3li.info
 
-## Identified Gap
+## What is missing
 
 Kuwait has a national baseline in the National Basic Cybersecurity Controls, but no published guidance written specifically for **IoT**, **ICS** or **OT** environments.  
 Operators should meet the national controls and use international standards (for example NIST SP 800-82 and IEC 62443) for the control system specifics.
 
----
-
-For implementation details and good practice, refer to the ICS Hardening Framework and the international standards it references.
+The other GCC states are in [gcc.md](gcc.md) and the international standards in [framework.md](framework.md).

@@ -1,6 +1,6 @@
 # ICS System Hardening Procedures
 
-This document provides step-by-step procedures for hardening Windows and Linux hosts in ICS/SCADA environments while maintaining operational stability.
+Steps for hardening Windows and Linux hosts in a control system without upsetting the process they serve.
 
 ## 1. Pre-Hardening Preparation
 
@@ -100,15 +100,6 @@ This document provides step-by-step procedures for hardening Windows and Linux h
 - Restore from backups if stability issues arise
 - Post-rollback incident review
 
-## 8. Compliance Mapping
+## 8. Checking the Result
 
-- NIST SP 800-82 controls mapping
-- ISA/IEC 62443 SR mapping
-- Organization-specific policy alignment
-
-## 9. Appendices
-
-- Checklists for Windows/Linux hardening
-- Sample Sysmon config for ICS
-- Sample rsyslog TLS configuration
-- Troubleshooting common ICS connectivity issues
+`ics-harden assess` scores the site against IEC 62443-3-3, and `ics-comply` shows where the same points sit in NIST SP 800-53, NERC CIP, CIS Controls and ATT&CK for ICS.

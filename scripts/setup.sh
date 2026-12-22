@@ -47,16 +47,9 @@ echo "Setting permissions on scripts..."
 find scripts/ -name "*.sh" -exec chmod +x {} \;
 find tools/ -name "*.py" -exec chmod +x {} \;
 
-# Copy example configurations
-echo "Setting up example configurations..."
-if [[ ! -f "config/settings.yaml" ]] && [[ -f "examples/configurations/settings-example.yaml" ]]; then
-    cp examples/configurations/settings-example.yaml config/settings.yaml
-    echo "Example configuration copied to config/settings.yaml"
-fi
-
 echo "Setup complete!"
 echo ""
 echo "Next steps:"
-echo "1. Review and customize config/settings.yaml"
-echo "2. Run initial assessment: python3 tools/assessment/ics-security-assessment.py"
-echo "3. See docs/implementation/quick-start.md for detailed instructions"
+echo "1. Install the command line tools: pip3 install -e ."
+echo "2. Start an assessment: ics-harden assess --init answers.yml"
+echo "3. See README.md for the rest"
