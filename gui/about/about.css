@@ -34,7 +34,7 @@ a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: .
 h1, h2 { font-weight: 600; text-wrap: balance; }
 h2 { font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem); line-height: 1.35; }
 :lang(ar) h2 { line-height: 1.55; }
-p { text-wrap: pretty; }
+p, dd, li { text-wrap: pretty; }
 .small { font-size: .875rem; }
 .soft { color: var(--soft); }
 .skip { position: absolute; inset-inline-start: 12px; top: -80px; z-index: 5; padding: 10px 16px; background: var(--accent); color: var(--on); }
@@ -102,7 +102,7 @@ h1.longer, :lang(en) h1.longer { font-size: clamp(1.75rem, 1.1rem + 1.7vw, 2.5re
 .flow-toc.n23 { --row: 34px; }
 .flow-toc.n23 > li { font-size: .875rem; }
 .flow-toc > li { position: relative; display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); align-items: center; padding-inline: 24px 12px; font-size: .9375rem; line-height: 1.3; color: var(--soft); }
-.flow-toc .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.flow-toc .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.9; }
 .flow-toc .on { border-block: 1px solid var(--bg); background: var(--raised); color: var(--ink); font-weight: 600; }
 .flow-toc .on::before { inset-inline-start: -4px; }
 .flow-toc .on .n { color: var(--accent-ink); }
@@ -126,7 +126,7 @@ h1.longer, :lang(en) h1.longer { font-size: clamp(1.75rem, 1.1rem + 1.7vw, 2.5re
   .flow-adds, .flow-lines { display: none; }
   .flow-toc { grid-auto-rows: auto; }
   .flow-toc > li { min-height: 40px; padding: 8px 12px; line-height: 1.5; }
-  .flow-toc .t { white-space: normal; }
+  .flow-toc .t { white-space: normal; overflow: visible; line-height: 1.6; }
   .flow-toc .on { padding-block: 12px; }
   .flow-toc .on::before { display: none; }
   .flow-toc .own { display: grid; gap: 8px; grid-column: 2; margin-top: 8px; font-weight: 400; font-size: 1rem; line-height: 1.75; color: var(--soft); }
@@ -137,9 +137,10 @@ h1.longer, :lang(en) h1.longer { font-size: clamp(1.75rem, 1.1rem + 1.7vw, 2.5re
   .stage { padding-bottom: 26%; }
   .screen { width: 100%; }
   .stage .books { width: 66%; }
-  .ends { gap: 8px 16px; }
-  .ends .open { padding-inline: 12px; }
-  .mark { font-size: .9375rem; }
+  .top .wrap { column-gap: 12px; }
+  .ends { gap: 8px 12px; }
+  .ends .open { padding-inline: 10px; font-size: .875rem; }
+  .mark { gap: 10px; font-size: .875rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .screen { animation: rise .7s var(--ease) both; }
