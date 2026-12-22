@@ -64,7 +64,7 @@ def test_comply_views():
     answers = str(EXAMPLES / "answers.example.yml")
     assert "CIP-005 Electronic Security Perimeters" in run(cli.comply, ["-s", "nerc-cip", "-i", answers]).output
     missing = run(cli.comply, ["-s", "cbk-corf", "-i", answers])
-    assert missing.exit_code != 0 and "No cross reference" in missing.output
+    assert missing.exit_code != 0 and "No cross-reference" in missing.output
 
 
 def test_monitor_on_sample_capture(tmp_path):

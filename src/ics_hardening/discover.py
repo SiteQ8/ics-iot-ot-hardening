@@ -1,4 +1,4 @@
-"""Read only identification of control system devices.
+"""Read-only identification of control system devices.
 
 Every probe here either opens a TCP connection and closes it, or sends a
 request that the protocol defines as an identity query. Nothing writes to a

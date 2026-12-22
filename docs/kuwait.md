@@ -4,13 +4,9 @@ Public documents that apply to industrial control systems (ICS), operational tec
 
 ## Central Bank of Kuwait (CBK)
 
-- **CBK Cybersecurity Framework for the Kuwaiti Banking Sector**  
-  Cybersecurity framework for banks regulated by the CBK. It is written for the banking sector, not for industrial control systems.  
-  PDF: https://www.cbk.gov.kw/en/images/csf-feb-2020-1_v00_tcm10-148304.pdf
-
-- **CBK Announcement: Introduction of Cyber Security Framework**  
-  Press release detailing the launch of the CBK Cyber Security Framework.  
-  Web: https://www.cbk.gov.kw/en/cbk-news/announcements-and-press-releases/press-releases/2020/02/202002181127-cbk-introduces-cyber-security-framework-for-the-kuwaiti-banking-sector
+- **CBK Cyber and Operational Resilience Framework, version 1.0**  
+  Issued on 3 December 2025 for every entity that the CBK regulates, in place of the Cybersecurity Framework of 2020. It is written for the financial sector, not for industrial control systems.  
+  PDF: https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf
 
 ## National Cybersecurity Strategy
 

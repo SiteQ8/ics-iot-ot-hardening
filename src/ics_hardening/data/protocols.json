@@ -17,7 +17,7 @@
    "summary": "Request and response protocol for reading and writing registers and coils. Any host that can reach port 502 can issue write commands.",
    "hardening": [
     "Allow port 502 only from the named masters that need it",
-    "Use a protocol aware firewall to block write function codes where only reads are needed",
+    "Use a protocol-aware firewall to block write function codes where only reads are needed",
     "Where devices support it, move to Modbus/TCP Security on port 802"
    ],
    "watch": "Write function codes 5, 6, 15, 16, 22 and 23 from a host that is not a known master"
@@ -78,7 +78,7 @@
    "risk": "medium",
    "auth": "built-in",
    "encryption": "built-in",
-   "summary": "Has signing, encryption and certificate based authentication built in. The exposure comes from endpoints left on security mode None or with anonymous access.",
+   "summary": "Has signing, encryption and certificate-based authentication built in. The exposure comes from endpoints left on security mode None or with anonymous access.",
    "hardening": [
     "Disable the None security policy and anonymous logon",
     "Manage the trust list: reject unknown application certificates",
@@ -146,7 +146,7 @@
    "risk": "medium",
    "auth": "optional",
    "encryption": "optional",
-   "summary": "Publish and subscribe messaging for IoT and IIoT gateways. Secure when run over TLS with per client credentials and topic ACLs, open when it is not.",
+   "summary": "Publish and subscribe messaging for IoT and IIoT gateways. Secure when run over TLS with per-client credentials and topic ACLs, open when it is not.",
    "hardening": [
     "Use port 8883 with TLS and close 1883",
     "Give each client its own credentials or certificate",
@@ -198,10 +198,10 @@
    "risk": "high",
    "auth": "optional",
    "encryption": "optional",
-   "summary": "Real time industrial Ethernet. Cyclic data and DCP run at layer 2, so protection relies mostly on keeping the segment closed.",
+   "summary": "Real-time industrial Ethernet. Cyclic data and DCP run at layer 2, so protection relies mostly on keeping the segment closed.",
    "hardening": [
     "Keep PROFINET cells in their own layer 2 segments",
-    "Set DCP to read only after commissioning",
+    "Set DCP to read-only after commissioning",
     "Use the PROFINET security classes on devices that offer them"
    ],
    "watch": "DCP Set requests after commissioning"

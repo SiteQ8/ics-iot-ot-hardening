@@ -25,8 +25,9 @@ th{font-weight:600;border-top:0;background:#d3d6d1}td.n{font-variant-numeric:tab
 """
 
 
-def _pct(value):
-    return "n/a" if value is None else f"{value:.0f}%"
+def pct(value):
+    # a half goes up, as it does in the dashboard: 62.5 is 63 in both
+    return "n/a" if value is None else f"{int(value + 0.5)}%"
 
 
 def to_html(result):
@@ -35,14 +36,14 @@ def to_html(result):
         '<!doctype html><html lang="en"><head><meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width,initial-scale=1">',
         f"<title>Assessment report: {escape(result.get('site') or 'site')}</title><style>{CSS}</style></head><body><main>",
-        f"<h1>Control system security assessment</h1><p class=\"meta\">{escape(result.get('site') or 'Unnamed site')}, generated {escape(result['generated'])}</p>",
-        f"<div class=\"score\">{_pct(result['score'])}</div>",
+        f"<h1>Control system security assessment</h1><p class=\"meta\">{escape(result.get('site') or 'Unnamed site')}, scored on {escape(result['generated'][:10])}</p>",
+        f"<div class=\"score\">{pct(result['score'])}</div>",
         f"<p class=\"meta\">{c['met']} met, {c['partial']} partial, {c['unmet']} not met, {c['na']} not applicable, {c['not_assessed']} not assessed</p>",
         "<h2>Score by requirement group</h2><table><tr><th>Group</th><th>Name</th><th>Score</th></tr>",
     ]
     for g in result["groups"]:
         parts.append(
-            f"<tr><td class=\"n\">{escape(g['id'])}</td><td>{escape(g['name'])}</td><td class=\"n\">{_pct(g['score'])}</td></tr>"
+            f"<tr><td class=\"n\">{escape(g['id'])}</td><td>{escape(g['name'])}</td><td class=\"n\">{pct(g['score'])}</td></tr>"
         )
     parts.append("</table><h2>Gaps, highest weight first</h2>")
     if result["gaps"]:
@@ -58,7 +59,7 @@ def to_html(result):
         parts.append("<p>No gaps among the assessed controls.</p>")
     parts.append(
         '<p class="note">Requirement identifiers and titles follow IEC 62443-3-3. The expectation text and '
-        "weights are editorial. This is a self assessment aid, not a certification or an audit opinion.</p>"
+        "weights are editorial. This is a self-assessment aid, not a certification or an audit opinion.</p>"
         "</main></body></html>"
     )
     return "".join(parts)
@@ -70,8 +71,8 @@ def to_markdown(result):
         "# Control system security assessment",
         "",
         f"Site: {result.get('site') or 'Unnamed site'}  ",
-        f"Generated: {result['generated']}  ",
-        f"Overall score: **{_pct(result['score'])}**",
+        f"Date: {result['generated'][:10]}  ",
+        f"Overall score: **{pct(result['score'])}**",
         "",
         f"{c['met']} met, {c['partial']} partial, {c['unmet']} not met, {c['na']} not applicable, "
         f"{c['not_assessed']} not assessed",
@@ -81,7 +82,7 @@ def to_markdown(result):
         "| Group | Name | Score |",
         "|---|---|---|",
     ]
-    lines += [f"| {g['id']} | {g['name']} | {_pct(g['score'])} |" for g in result["groups"]]
+    lines += [f"| {g['id']} | {g['name']} | {pct(g['score'])} |" for g in result["groups"]]
     lines += ["", "## Gaps, highest weight first", ""]
     if result["gaps"]:
         lines += ["| Control | Title | Status | Weight |", "|---|---|---|---|"]
@@ -94,7 +95,7 @@ def to_markdown(result):
 # Where a gap can be worked on with something in this repository.
 TOOLING = {
     "SR 5.1": "ics-harden network --cidr <base> to draft the zone plan",
-    "SR 5.2": "ics-harden network --format nftables to generate default deny rules",
+    "SR 5.2": "ics-harden network --format nftables to generate default-deny rules",
     "SR 6.2": "ics-monitor --pcap <capture> to review control traffic",
     "SR 7.6": "scripts/system-hardening/ for Windows and Linux baselines",
     "SR 7.7": "scripts/system-hardening/ to disable unused services",

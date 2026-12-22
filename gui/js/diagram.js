@@ -76,7 +76,7 @@
       (compact ? '' : '<text class="dg-blocktext" x="' + (bx - 10) + '" y="' + (mid(1) + 4) + '" text-anchor="end">dropped at the DMZ</text>') +
       '</g>');
 
-    // Margin notes, the way an engineer would mark up a drawing. Only on the wide sign in map.
+    // Margin notes, the way an engineer would mark up a drawing. Only on the wide map of the sign-in page.
     if (o.notes && !compact) {
       out.push('<g class="dg-note"><text x="556" y="72">this one never gets through</text>' +
         '<path d="M790 62 C 850 26, 915 26, 957 50"/><path d="M945 50l12 1l-5 -11"/></g>');

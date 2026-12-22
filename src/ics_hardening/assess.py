@@ -1,4 +1,4 @@
-"""Score a self assessment against the control catalogue."""
+"""Score a self-assessment against the control catalogue."""
 
 import json
 import math

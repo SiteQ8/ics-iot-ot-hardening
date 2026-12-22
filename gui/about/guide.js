@@ -115,7 +115,7 @@
       var to = Math.min(Math.max(0, want), Math.max(0, root.scrollHeight - innerHeight));
       var top = r.top + scrollY - to;
       card.classList.toggle('up', top + Math.min(r.height, 160) > room && top > tall);
-      scrollTo({ top: to, behavior: still ? 'auto' : 'smooth' });
+      scrollTo({ top: to, behavior: still || Math.abs(to - scrollY) > innerHeight * 3 ? 'auto' : 'smooth' });      // a long way is jumped, not scrolled
       next.focus({ preventScroll: true });
     }
 

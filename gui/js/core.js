@@ -97,6 +97,15 @@
     };
   }
 
+  /* Whether an address is in a range such as 10.100.60.0/24, or null when the text is not a range. */
+  function inRange(address, range) {
+    var net = /^\s*(\d{1,3}(?:\.\d{1,3}){3})(?:\/(\d{1,2}))?\s*$/.exec(range || '');
+    var prefix = net && net[2] !== undefined ? +net[2] : 32;
+    if (!net || prefix > 32 || net[1].split('.').some(function (o) { return o > 255; })) return null;
+    function block(ip) { return Math.floor(ip.split('.').reduce(function (n, o) { return n * 256 + +o; }, 0) / Math.pow(2, 32 - prefix)); }
+    return block(address) === block(net[1]);
+  }
+
   function zone(plan, key) { return plan.zones.filter(function (z) { return z.key === key; })[0]; }
   function pad(s, n) { s = String(s); while (s.length < n) s += ' '; return s; }
   function header(plan, c) {
@@ -226,7 +235,7 @@
   var STATUS_LABEL = { met: 'Met', partial: 'Partial', unmet: 'Not met', na: 'Not applicable', not_assessed: 'Not assessed' };
   var TOOLING = {
     'SR 5.1': 'ics-harden network --cidr <base> to draft the zone plan',
-    'SR 5.2': 'ics-harden network --format nftables to generate default deny rules',
+    'SR 5.2': 'ics-harden network --format nftables to generate default-deny rules',
     'SR 6.2': 'ics-monitor --pcap <capture> to review control traffic',
     'SR 7.6': 'scripts/system-hardening/ for Windows and Linux baselines',
     'SR 7.7': 'scripts/system-hardening/ to disable unused services',
@@ -251,6 +260,6 @@
     return lines.join('\n') + '\n';
   }
 
-  return { score: score, crosswalk: crosswalk, defaultPlan: defaultPlan, render: render, review: review, portIndex: portIndex,
+  return { score: score, crosswalk: crosswalk, defaultPlan: defaultPlan, inRange: inRange, render: render, review: review, portIndex: portIndex,
            conduit: conduit, toYaml: toYaml, hardeningPlan: hardeningPlan, PURDUE: PURDUE };
 });

@@ -1,8 +1,8 @@
 """Offline review of a control network capture.
 
-Reads pcap and pcapng files without third party libraries, classifies flows by
+Reads pcap and pcapng files without third-party libraries, classifies flows by
 industrial protocol and reports the operations a control engineer would want
-to know about: writes, restarts, stops and downloads, plus plain text
+to know about: writes, restarts, stops and downloads, plus plain-text
 administration protocols and flows that the zone plan does not allow.
 """
 

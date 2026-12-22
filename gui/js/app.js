@@ -27,7 +27,7 @@
     scanner: 'Scanner', snmp: 'SNMP check', settings: 'Settings'
   };
   var DEFAULT_SETTINGS = {
-    theme: 'auto', baseCidr: '10.100.0.0/16', timeout: 2, workers: 4, passive: true, classify: true, active: false,
+    theme: 'auto', baseCidr: '10.100.0.0/16', timeout: 2, workers: 4, classify: true, active: true,
     snmpVersion: 'v3', snmpAuth: 'SHA-256', snmpPriv: 'AES-256', flagOldSnmp: true, flagCommunity: true,
     cpu: 85, memory: 90, errors: 1, conduits: null, standards: ['iec62443', 'nist800-82', 'nerc-cip', 'mitre-ics', 'cis-v8']
   };
@@ -47,6 +47,9 @@
     });
   }
   function pct(v) { return v === null || v === undefined ? 'n/a' : Math.round(v) + '%'; }
+  function count(n, one, many) { return n + ' ' + (n === 1 ? one : many || one + 's'); }
+  // The number of a standard stays on one line.
+  function prose(text) { return esc(text).replace(/IEC 62443-3-3/g, '<span class="nb">$&</span>'); }
   function sev(level, label) {
     return '<span class="sev" data-sev="' + level + '"><svg aria-hidden="true"><use href="#sev-' + level + '"/></svg>' +
       esc(label || level.charAt(0).toUpperCase() + level.slice(1)) + '</span>';
@@ -155,7 +158,7 @@
     html += '</section><div class="cols even">' +
       '<section class="panel"><div class="panel-head"><h3>IEC 62443-3-3 assessment</h3><a class="small" href="#assessment">Review answers</a></div>' +
       '<div class="score">' + pct(r.score) + '</div><p class="small quiet">' + r.counts.met + ' met, ' + r.counts.partial + ' partial, ' + r.counts.unmet +
-      ' not met, ' + r.counts.not_assessed + ' not assessed</p>';
+      ' not met, ' + r.counts.na + ' not applicable, ' + r.counts.not_assessed + ' not assessed</p>';
     r.groups.forEach(function (g) {
       html += '<div class="meter' + (g.score !== null && g.score < 50 ? ' low' : '') + '"><span class="lbl">' + g.id + '</span><div class="track"><div class="fill" style="width:' +
         (g.score || 0) + '%"></div></div><span class="v">' + pct(g.score) + '</span><span class="meter-name">' + esc(g.name) + '</span></div>';
@@ -177,7 +180,7 @@
   views.assessment = function () {
     var r = result(), ro = readOnly();
     var html = '<p class="lede">Mark each requirement for the system under consideration. Unanswered items are left out of the score.' +
-      (ro ? ' You are signed in as analyst, so answers are read only.' : '') + '</p>' +
+      (ro ? ' You are signed in as analyst, so the answers are read-only.' : '') + '</p>' +
       '<div class="scorebar"><div class="now"><b id="live-score">' + pct(r.score) + '</b><span class="small" id="live-counts"></span></div><div class="actions">' +
       '<button class="btn" data-act="export-answers">Export for the command line</button><button class="btn line" data-act="work-list">Download work list</button>' +
       (ro ? '' : '<button class="btn line" data-act="clear-answers">Clear answers</button><button class="btn line" data-act="sample-answers">Restore sample</button>') +
@@ -185,7 +188,7 @@
     data.catalog.groups.forEach(function (group, gi) {
       var g = r.groups[gi], isOpen = state.ui.open[group.id] !== undefined ? state.ui.open[group.id] : gi === 0;
       html += '<details class="group" data-group="' + group.id + '"' + (isOpen ? ' open' : '') + '><summary><span>' + group.id + '</span><span>' + esc(group.name) +
-        ' <span class="quiet small" style="font-weight:400">' + group.controls.length + ' items</span></span><span class="gscore" data-gscore="' + group.id + '">' + pct(g.score) + '</span></summary>';
+        ' <span class="quiet small nb" style="font-weight:400">' + count(group.controls.length, 'item') + '</span></span><span class="gscore" data-gscore="' + group.id + '">' + pct(g.score) + '</span></summary>';
       group.controls.forEach(function (c) {
         html += '<div class="control"><span class="cid">' + c.id + '</span><div><div class="ct">' + esc(c.title) + '</div><div class="cc">' + esc(c.check) +
           '</div></div><div class="seg" role="radiogroup" aria-label="' + esc(c.id + ' ' + c.title) + '">' +
@@ -195,21 +198,19 @@
       });
       html += '</details>';
     });
-    html += '<p class="note" style="margin-top:24px">' + esc(data.catalog.notice) + '</p>';
+    html += '<p class="note" style="margin-top:24px">' + prose(data.catalog.notice) + '</p>';
     return html;
   };
 
   views.compliance = function () {
     var r = result(), stds = data.catalog.crosswalk.standards;
-    var shown = Object.keys(stds).filter(function (k) { return state.settings.standards.indexOf(k) >= 0 || k === 'cbk-corf'; });
+    var shown = Object.keys(stds).filter(function (k) { return state.settings.standards.indexOf(k) >= 0 && Object.keys(stds[k].map).length; });
+    if (!shown.length) return '<div class="empty">No publication is chosen. <a href="#settings">Choose one in the settings</a> to fill this view.</div>';
     if (shown.indexOf(state.ui.standard) < 0) state.ui.standard = shown[0];
     var view = ICS.crosswalk(data.catalog, r, state.ui.standard);
-    var html = '<p class="lede">The same assessment, regrouped under the families of other publications. These are family level cross references that show where to look. They are not a statement of compliance.</p>' +
+    var html = '<p class="lede">The same assessment, regrouped under the families of other publications. These are family-level cross-references that show where to look. They are not a statement of compliance.</p>' +
       '<div class="filters" role="group" aria-label="Publication" style="margin-bottom:24px">' +
       shown.map(function (k) { return '<button class="btn line" data-std="' + k + '" aria-pressed="' + (k === state.ui.standard) + '">' + esc(stds[k].name) + '</button>'; }).join('') + '</div>';
-    if (!Object.keys(stds[state.ui.standard].map).length) {
-      return html + '<div class="empty">No cross reference for ' + esc(view.name) + ' is bundled with this release.</div>';
-    }
     if (!view.rows.length) return html + '<div class="empty">Nothing has been assessed yet. <a href="#assessment">Answer the assessment</a> to fill this view.</div>';
     html += '<section class="panel"><div class="panel-head"><h3>' + esc(view.name) + '</h3><span class="small quiet">' + esc(state.site) + '</span></div><div class="scroll"><table class="data cards"><thead><tr><th>' +
       esc(view.label) + '</th><th>Derived from</th><th class="num">Score</th><th style="width:34%"></th></tr></thead><tbody>' +
@@ -227,9 +228,11 @@
     var findings = ICS.review(p, data.names);
     var rules = ICS.render(p, state.ui.format, data.names);
     var ext = { iptables: 'sh', nftables: 'nft', asa: 'txt', json: 'json' }[state.ui.format];
+    var named = {};
+    p.zones.forEach(function (z) { named[z.key] = z.name; });
     var zoneOptions = p.zones.map(function (z) { return '<option value="' + z.key + '">' + z.level + ' ' + esc(z.name) + '</option>'; }).join('');
     return '<p class="lede">Seven zones on the Purdue reference model with an industrial DMZ. Everything is dropped and logged unless a conduit allows it. Add or remove conduits to match your plant, and the plan is reviewed as you go.</p>' +
-      '<div class="stackv"><section class="panel"><div class="form"><label class="field"><span>Base network</span><input class="mono" type="text" id="cidr" value="' + esc(state.settings.baseCidr) +
+      '<div class="stackv"><section class="panel"><div class="form wide"><label class="field"><span>Base network</span><input class="mono" type="text" id="cidr" value="' + esc(state.settings.baseCidr) +
       '" spellcheck="false" aria-describedby="cidr-error"></label><label class="field"><span>Rule format</span><select id="format">' +
       [['iptables', 'iptables script'], ['nftables', 'nftables ruleset'], ['asa', 'Cisco ASA access list'], ['json', 'JSON plan']].map(function (f) {
         return '<option value="' + f[0] + '"' + (f[0] === state.ui.format ? ' selected' : '') + '>' + f[1] + '</option>';
@@ -243,8 +246,8 @@
       '<div class="cols"><section class="panel"><div class="panel-head"><h3>Allowed conduits</h3>' +
       (edited && !ro ? '<button class="linkbtn small" data-act="reset-conduits">Restore the default conduits</button>' : '') + '</div><div class="scroll"><table class="data cards"><thead><tr><th>From</th><th>To</th><th>Service</th><th>Purpose</th>' + (ro ? '' : '<th></th>') + '</tr></thead><tbody>' +
       p.conduits.map(function (c, i) {
-        return '<tr><td data-label="From">' + c.from + '</td><td data-label="To">' + c.to + '</td><td class="mono" data-label="Service">' + c.proto + '/' + c.ports.join(',') + '</td><td data-label="Purpose">' + esc(c.note) + '</td>' +
-          (ro ? '' : '<td><button class="linkbtn small" data-act="remove-conduit" data-index="' + i + '" aria-label="Remove conduit ' + c.from + ' to ' + c.to + '">Remove</button></td>') + '</tr>';
+        return '<tr><td data-label="From">' + esc(named[c.from] || c.from) + '</td><td data-label="To">' + esc(named[c.to] || c.to) + '</td><td class="mono" data-label="Service">' + c.proto + '/' + c.ports.join(', ') + '</td><td data-label="Purpose">' + esc(c.note) + '</td>' +
+          (ro ? '' : '<td class="act"><button class="linkbtn small" data-act="remove-conduit" data-index="' + i + '" aria-label="Remove the conduit from ' + esc(named[c.from] || c.from) + ' to ' + esc(named[c.to] || c.to) + '">Remove</button></td>') + '</tr>';
       }).join('') + '</tbody></table></div>' +
       (ro ? '' : '<form class="form" id="conduit-form" style="margin-top:24px"><label class="field"><span>From</span><select id="c-from">' + zoneOptions + '</select></label>' +
         '<label class="field"><span>To</span><select id="c-to">' + zoneOptions + '</select></label>' +
@@ -274,7 +277,7 @@
     var t = state.traffic;
     return '<p class="lede">' + (state.own.incidents ? 'Findings from your own traffic.' : 'A sample timeline. Review a capture here, or load the JSON written by <code>ics-monitor --output</code>.') + '</p>' +
       '<section class="panel" style="margin-bottom:24px"><div class="panel-head"><h3>Review a capture</h3><span class="small quiet">Read in this browser, never uploaded</span></div>' +
-      '<p class="small">Choose a pcap or pcapng file taken from a span port. Writes, stops, restarts and downloads are listed, with plain text administration protocols and any flow your zone plan does not allow.</p>' +
+      '<p class="small">Choose a pcap or pcapng file taken from a span port. Writes, stops, restarts and downloads are listed, with plain-text administration protocols and any flow your zone plan does not allow.</p>' +
       '<div class="actions"><button class="btn" data-act="pick-capture">Choose a capture file</button><input type="file" id="capture" accept=".pcap,.pcapng,.cap" hidden><span class="small quiet" id="capture-status"></span></div>' +
       (t ? '<div class="tiles" style="margin-top:16px"><div class="tile"><b>' + t.packets + '</b><span>packets</span></div><div class="tile"><b>' + t.duration + ' s</b><span>duration</span></div><div class="tile"><b>' + t.flows + '</b><span>flows</span></div>' +
         t.protocols.slice(0, 4).map(function (x) { return '<div class="tile"><b>' + x.packets + '</b><span>' + esc(x.protocol) + '</span></div>'; }).join('') + '</div>' : '') +
@@ -292,8 +295,8 @@
     return '<div class="scroll"><table class="data cards"><thead><tr><th>Device</th><th>Type</th><th>Level</th><th>Address</th><th>Protocol</th><th>Firmware</th><th>Finding</th></tr></thead><tbody>' +
       list.map(function (a) {
         return '<tr><td class="lead">' + esc(a.name) + '<div class="small quiet" style="font-weight:400">' + esc([a.id, a.vendor].filter(Boolean).join(', ')) + '</div></td><td data-label="Type">' + esc(a.type) +
-          '</td><td data-label="Level">' + esc(a.level) + '</td><td class="mono" data-label="Address">' + esc(a.address) + '</td><td data-label="Protocol">' + esc(a.protocol) + (a.port ? ' <span class="mono quiet">' + a.port + '</span>' : '') +
-          '</td><td data-label="Firmware">' + esc(a.firmware) + '</td><td data-label="Finding">' + (a.finding ? sev('high', a.finding) : '<span class="quiet">None</span>') + (a.status === 'offline' ? ' <span class="chip">offline</span>' : '') + '</td></tr>';
+          '</td><td data-label="Level">' + esc(a.level) + '</td><td class="mono" data-label="Address">' + esc(a.address) + '</td><td data-label="Protocol"><span>' + esc(a.protocol) + (a.port ? ' <span class="mono quiet">' + a.port + '</span>' : '') + '</span>' +
+          '</td><td data-label="Firmware">' + esc(a.firmware) + '</td><td data-label="Finding"><span>' + (a.finding ? sev('high', a.finding) : '<span class="quiet">None</span>') + (a.status === 'offline' ? ' <span class="chip">offline</span>' : '') + '</span></td></tr>';
       }).join('') + '</tbody></table></div>';
   }
 
@@ -320,7 +323,7 @@
     return '<p class="lede">Identify control system devices by the industrial protocols they answer on.</p><div class="stackv">' +
       '<section class="panel"><div class="form"><label class="field"><span>Range</span><input class="mono" type="text" id="d-range" value="' + esc(plan().zones[5].cidr) + '" spellcheck="false"></label>' +
       '<label class="field"><span>Protocol</span><select id="d-proto"><option value="">All protocols</option>' + ids.map(function (p) { return '<option value="' + p.id + '">' + esc(p.name) + '</option>'; }).join('') + '</select></label>' +
-      '<label class="check"><input type="checkbox" id="d-ident" checked> Ask for device identity</label>' +
+      '<label class="check"><input type="checkbox" id="d-ident"' + (state.settings.active ? ' checked' : '') + '> Ask for device identity</label>' +
       '<div class="actions"><button class="btn" data-act="run-discovery">Run on the sample plant</button></div></div></section>' +
       '<div id="d-cli"></div><div id="d-out"></div></div>';
   };
@@ -349,10 +352,10 @@
       return '<label class="field"><span>' + label + '</span><select data-set="' + key + '"' + dis + '>' + options.map(function (o) { return '<option' + (s[key] === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></label>';
     }
     var stds = data.catalog.crosswalk.standards;
-    return '<p class="lede">Settings are kept in this browser only.' + (ro ? ' You are signed in as analyst, so they are read only.' : '') + '</p><div class="cols even">' +
+    return '<p class="lede">Settings are kept in this browser only.' + (ro ? ' You are signed in as analyst, so they are read-only.' : '') + '</p><div class="cols even">' +
       '<section class="panel"><h3>Scan defaults</h3><div class="stackv" style="gap:12px"><label class="field"><span>Base network of the plant</span><input class="mono" type="text" data-set="baseCidr" value="' + esc(s.baseCidr) + '"' + dis + '></label>' +
       num('timeout', 'Connection timeout, seconds', 1, 30) + num('workers', 'Hosts scanned in parallel', 1, 16) +
-      chk('passive', 'Prefer passive discovery from captures') + chk('classify', 'Assign Purdue level from the zone plan') + chk('active', 'Allow identity queries to devices') + '</div></section>' +
+      chk('classify', 'Take the Purdue level of a loaded device from the zone plan') + chk('active', 'Ask for device identity in Discovery') + '</div></section>' +
       '<section class="panel"><h3>SNMP policy</h3><div class="stackv" style="gap:12px">' + sel('snmpVersion', 'Expected version', ['v3', 'v2c']) + sel('snmpAuth', 'SNMPv3 authentication', ['SHA-256', 'SHA-1', 'MD5']) +
       sel('snmpPriv', 'SNMPv3 privacy', ['AES-256', 'AES-128', 'DES']) + chk('flagOldSnmp', 'Flag SNMPv1 and v2c as a finding') + chk('flagCommunity', 'Flag default community strings') + '</div></section>' +
       '<section class="panel"><h3>Alert thresholds</h3><div class="stackv" style="gap:12px">' + num('cpu', 'CPU load, percent', 1, 100) + num('memory', 'Memory use, percent', 1, 100) + num('errors', 'Interface errors, count', 0, 1000) + '</div></section>' +
@@ -363,27 +366,44 @@
   };
 
   /* ---------- Sample runs for the three device views ---------- */
+  // What the settings change in the command, left out where it is what the command does anyway.
+  function pace() {
+    var s = state.settings;
+    return (s.timeout === DEFAULT_SETTINGS.timeout ? '' : ' --timeout ' + s.timeout) + (s.workers === DEFAULT_SETTINGS.workers ? '' : ' --workers ' + s.workers);
+  }
+  // The sample devices that a run on this range would hear from, or nothing when the text is not a range.
+  function answering(range, ports) {
+    if (ICS.inRange('0.0.0.0', range) === null) return null;
+    return data.sample.assets.filter(function (a) { return a.status !== 'offline' && ICS.inRange(a.address, range) && ports.indexOf(a.port) >= 0; });
+  }
+  function tcpPorts(protocols) {
+    return protocols.reduce(function (all, p) { return all.concat(p.ports.filter(function (x) { return x.transport === 'tcp'; }).map(function (x) { return x.port; })); }, []);
+  }
+  function nothing(list) {
+    return '<section class="panel"><div class="empty">' + (list ? 'No device of the sample plant answers on that range.' : 'That is not an address or a network, such as 10.100.60.0/24.') + '</div></section>';
+  }
   function scanCommand() {
     var t = $('s-target').value.trim(), type = $('s-type').value;
-    $('s-cli').innerHTML = cliPanel('The same scan against your own range:', 'ics-scan --target ' + t + ' --type ' + type + ' --output scan.json');
+    $('s-cli').innerHTML = cliPanel('The same scan against your own range:', 'ics-scan --target ' + t + ' --type ' + type + pace() + ' --output scan.json');
   }
   function discoveryCommand() {
     var cmd = 'ics-harden assets --cidr ' + $('d-range').value.trim();
     if ($('d-proto').value) cmd += ' --protocols ' + $('d-proto').value;
     if (!$('d-ident').checked) cmd += ' --no-identify';
+    cmd += pace();
     $('d-cli').innerHTML = cliPanel('The same discovery against your own range, then load <code>inventory.json</code> here:', cmd + ' --output inventory.json');
   }
   function runDiscovery() {
     var id = $('d-proto').value, proto = data.protocols.protocols.filter(function (p) { return p.id === id; })[0];
-    var ports = proto ? proto.ports.map(function (x) { return x.port; }) : null;
-    var list = data.sample.assets.filter(function (a) { return !ports || ports.indexOf(a.port) >= 0; });
-    $('d-out').innerHTML = '<section class="panel"><div class="panel-head"><h3>' + list.length + ' devices on the sample plant</h3><span class="small quiet">Hardcoded sample data</span></div>' +
-      (list.length ? assetTable(list) : '<div class="empty">No sample device answers on that protocol.</div>') + '</section>';
+    var list = answering($('d-range').value, tcpPorts(proto ? [proto] : data.protocols.protocols));
+    if (!list || !list.length) { $('d-out').innerHTML = nothing(list); return; }
+    $('d-out').innerHTML = '<section class="panel"><div class="panel-head"><h3>' + count(list.length, 'device') + ' of the sample plant</h3><span class="small quiet">Hardcoded sample data</span></div>' + assetTable(list) + '</section>';
   }
   function runScan() {
-    var quick = [102, 502, 2404, 4840, 20000, 44818], type = $('s-type').value;
-    var list = data.sample.assets.filter(function (a) { return type === 'full' ? a.port !== 161 && a.port !== 47808 : quick.indexOf(a.port) >= 0; });
-    $('s-out').innerHTML = '<section class="panel"><div class="panel-head"><h3>' + list.length + ' hosts with an industrial port open</h3><span class="small quiet">Hardcoded sample data</span></div><div class="scroll"><table class="data cards"><thead><tr><th>Address</th><th>Port</th><th>Protocol</th><th>Device</th><th>Level</th></tr></thead><tbody>' +
+    var quick = [102, 502, 2404, 4840, 20000, 44818];
+    var list = answering($('s-target').value, $('s-type').value === 'full' ? tcpPorts(data.protocols.protocols) : quick);
+    if (!list || !list.length) { $('s-out').innerHTML = nothing(list); return; }
+    $('s-out').innerHTML = '<section class="panel"><div class="panel-head"><h3>' + count(list.length, 'host') + ' with an industrial port open</h3><span class="small quiet">Hardcoded sample data</span></div><div class="scroll"><table class="data cards"><thead><tr><th>Address</th><th>Port</th><th>Protocol</th><th>Device</th><th>Level</th></tr></thead><tbody>' +
       list.map(function (a) { return '<tr><td class="mono lead">' + a.address + '</td><td class="mono" data-label="Port">' + a.port + '/tcp</td><td data-label="Protocol">' + esc(a.protocol) + '</td><td data-label="Device">' + esc(a.vendor) + '</td><td data-label="Level">' + a.level + '</td></tr>'; }).join('') +
       '</tbody></table></div></section>';
   }
@@ -420,19 +440,19 @@
       data.catalog.groups.forEach(function (g) { g.controls.forEach(function (c) { known[c.id] = 1; }); });
       Object.keys(doc.answers || {}).forEach(function (k) { if (known[k] && /^(met|partial|unmet|na)$/.test(doc.answers[k])) answers[k] = doc.answers[k]; });
       state.answers = answers; state.site = String(doc.site || ''); state.own.assessment = true;
-      save(); location.hash = '#assessment'; render(); toast('Assessment loaded: ' + Object.keys(answers).length + ' answers');
+      save(); location.hash = '#assessment'; render(); toast('Assessment loaded: ' + count(Object.keys(answers).length, 'answer'));
     } else if (kind === 'ics-hardening/inventory') {
       var rows = [];
       (doc.hosts || []).forEach(function (h) {
         (h.services || []).forEach(function (s) {
-          rows.push({ id: '', name: [s.vendor, s.product].filter(Boolean).join(' ') || s.protocol, type: '', vendor: s.vendor || '', level: levelOf(h.address), protocol: s.protocol,
+          rows.push({ id: '', name: [s.vendor, s.product].filter(Boolean).join(' ') || s.protocol, type: '', vendor: s.vendor || '', level: state.settings.classify ? levelOf(h.address) : '', protocol: s.protocol,
             port: s.port, address: h.address, status: 'online', firmware: s.revision || '', finding: null });
         });
       });
       state.assets = rows; state.own.assets = true; state.ui.assetFilter = 'all';
-      save(); location.hash = '#assets'; render(); toast('Inventory loaded: ' + rows.length + ' services');
+      save(); location.hash = '#assets'; render(); toast('Inventory loaded: ' + count(rows.length, 'service'));
     } else if (kind === 'ics-hardening/traffic-review') {
-      showTraffic(doc); toast('Traffic review loaded: ' + state.incidents.length + ' findings');
+      showTraffic(doc); toast('Traffic review loaded: ' + count(state.incidents.length, 'finding'));
     } else {
       toast('Unrecognised file. Load an assessment, inventory or traffic review written with --output.');
     }
@@ -449,7 +469,7 @@
       try { review = ICSTraffic.analyse(ICSTraffic.read(reader.result), data.names, plan()); }
       catch (err) { $('capture-status').textContent = ''; toast(err.capture ? err.message : 'That file could not be read as a capture.'); return; }
       showTraffic(review);
-      toast(review.findings.length + ' findings in ' + review.packets + ' packets');
+      toast(count(review.findings.length, 'finding') + ' in ' + count(review.packets, 'packet'));
     };
     reader.readAsArrayBuffer(file);
   }
@@ -515,7 +535,7 @@
     state.role = role;
     try { sessionStorage.setItem(STORE + '-role', role); } catch (e) { /* ignore */ }
     $('signin').hidden = true; $('shell').hidden = false;
-    $('who').textContent = role === 'admin' ? 'Signed in as admin' : 'Analyst, read only';
+    $('who').textContent = role === 'admin' ? 'Signed in as admin' : 'Analyst, read-only';
     render();
   }
   function leave() {

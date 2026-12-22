@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ics-hardening"
 version = "3.1.0"
-description = "Self assessment, zone firewall planning, read only asset identification and traffic review for industrial control systems"
+description = "Self-assessment, zone firewall planning, read-only asset identification and traffic review for industrial control systems"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"

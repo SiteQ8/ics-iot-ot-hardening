@@ -1,6 +1,7 @@
 """The dashboard carries its own copy of the catalogue and its own scoring and
 rule generation in JavaScript. These tests keep them from drifting."""
 
+import ipaddress
 import json
 import re
 import shutil
@@ -55,6 +56,35 @@ def test_scoring_is_identical():
     for key in ("score", "counts", "groups", "gaps"):
         assert js["r"][key] == expected[key]
     assert js["x"] == assess.crosswalk(expected, "cis-v8")
+
+
+@node
+def test_sample_runs_stay_inside_the_range_that_was_typed():
+    addresses = [a["address"] for a in json.loads((GUI / "data" / "sample.json").read_text(encoding="utf-8"))["assets"]]
+    for text in ("10.100.60.0/24", "10.100.60.22", "10.100.32.7/19", "0.0.0.0/0", "192.168.0.0/16"):
+        net = ipaddress.ip_network(text, strict=False)
+        js = run_js(f"{json.dumps(addresses)}.map(a=>ICS.inRange(a,{json.dumps(text)}))")
+        assert js == [ipaddress.ip_address(a) in net for a in addresses], text
+    for text in ("", "plant", "10.100.60/24", "10.100.60.300", "10.100.60.0/33"):
+        assert run_js(f"ICS.inRange('10.100.60.22',{json.dumps(text)})") is None, text
+
+
+def test_the_sample_plant_does_not_contradict_itself():
+    sample = json.loads((GUI / "data" / "sample.json").read_text(encoding="utf-8"))
+    assets = {a["id"]: a for a in sample["assets"]}
+    for address, reading in sample["snmp"].items():
+        assert assets[reading["name"]]["address"] == address
+        assert assets[reading["name"]]["firmware"] in reading["descr"]
+    open_findings = [a for a in assets.values() if a["finding"] and a["status"] == "online"]
+    review = next(i for i in sample["incidents"] if "inventory review" in i["title"])
+    assert len(assets) == 20 and review["detail"].startswith("Twenty devices")
+    assert len(open_findings) == 9 and "nine with open configuration findings" in review["detail"]
+
+
+def test_the_terminal_rounds_a_score_as_the_dashboard_does():
+    from ics_hardening import report
+
+    assert [report.pct(v) for v in (62.5, 61.5, 59.4, 0, 100, None)] == ["63%", "62%", "59%", "0%", "100%", "n/a"]
 
 
 def test_no_remote_requests_in_the_dashboard():

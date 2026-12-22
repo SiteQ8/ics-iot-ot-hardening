@@ -13,13 +13,13 @@
 [![Latest release](https://img.shields.io/github/v/release/SiteQ8/ics-iot-ot-hardening?color=1d5fbf&label=release)](https://github.com/SiteQ8/ics-iot-ot-hardening/releases)
 [![Tests](https://github.com/SiteQ8/ics-iot-ot-hardening/actions/workflows/ci.yml/badge.svg)](https://github.com/SiteQ8/ics-iot-ot-hardening/actions/workflows/ci.yml)
 
-A toolkit for people who secure industrial control systems. It scores a plant against IEC 62443-3-3, drafts firewall rules for its Purdue zones, identifies devices with read only probes, and reviews network captures for the operations that matter on a control network: writes, stops, restarts and downloads.
+A toolkit for people who secure industrial control systems. It scores a plant against IEC 62443-3-3, drafts firewall rules for its Purdue zones, identifies devices with read-only probes, and reviews network captures for the operations that matter on a control network: writes, stops, restarts and downloads.
 
 There are two parts. The command line tools do the work on your network. The dashboard is a static page that runs offline, where you fill in the assessment and read the results.
 
-**[Open the dashboard](https://siteq8.github.io/ics-iot-ot-hardening/gui/)** and enter with one of its two buttons, or sign in as `admin` / `ICS@Secure2025`, or as `analyst` / `OT@View2025` for the read only role.
+**[Open the dashboard](https://siteq8.github.io/ics-iot-ot-hardening/gui/)** and enter with one of its two buttons, or sign in as `admin` / `ICS@Secure2025`, or as `analyst` / `OT@View2025` for the read-only role.
 
-![Sign in page with the plant map](docs/screenshots/signin.png)
+![Sign-in page with the plant map](docs/screenshots/signin.png)
 
 ![Overview: incidents by priority, the plant map and the assessment score](docs/screenshots/overview.png)
 
@@ -27,10 +27,10 @@ There are two parts. The command line tools do the work on your network. The das
 
 | Task | Command | What you get |
 |---|---|---|
-| Self assessment | `ics-harden assess` | A weighted score across the 51 system requirements of IEC 62443-3-3 and 10 operational practices, with the gaps ranked |
+| Self-assessment | `ics-harden assess` | A weighted score across the 51 system requirements of IEC 62443-3-3 and 10 operational practices, with the gaps ranked |
 | Zone firewall rules | `ics-harden network` | A seven zone Purdue plan with an industrial DMZ, rendered as iptables, nftables or Cisco ASA rules that drop and log by default |
 | Device identification | `ics-harden assets`, `ics-scan` | Hosts answering on industrial ports, with vendor and model where Modbus or EtherNet/IP offer an identity query |
-| Traffic review | `ics-monitor` | Modbus writes, S7 stops and downloads, DNP3 operates and restarts, plain text administration protocols, and flows the zone plan does not allow |
+| Traffic review | `ics-monitor` | Modbus writes, S7 stops and downloads, DNP3 operates and restarts, plain-text administration protocols, and flows the zone plan does not allow |
 | Views by publication | `ics-comply` | The same assessment regrouped under NIST SP 800-53 families, NERC CIP standards, CIS Controls or ATT&CK for ICS tactics |
 | Work list | `ics-harden harden` | A Markdown plan built from the assessment gaps |
 | Protocol reference | `ics-harden protocols` | Ports, native security and hardening notes for 12 industrial protocols |
@@ -147,15 +147,15 @@ The colours follow the practice of good operator screens. Normal is grey, colour
   <img src="docs/screenshots/phone-assessment.png" alt="Assessment on a phone" width="260">
 </p>
 
-### About the demo data and the sign in
+### About the demo data and the sign-in
 
-Every metric, device, finding and incident shown before you load a report is a hardcoded sample that only shows how the tool works. The plant is fictional, and the picture on the sign in page is an illustration, not a photograph of a real site. The sign in demonstrates the admin and read only roles on a static page. It is not access control, so do not rely on it to protect anything.
+Every metric, device, finding and incident shown before you load a report is a hardcoded sample that only shows how the tool works. The plant is fictional, and the picture on the sign-in page is an illustration, not a photograph of a real site. The sign-in demonstrates the admin and read-only roles on a static page. It is not access control, so do not rely on it to protect anything.
 
 ## What the assessment is and is not
 
-Requirement identifiers and titles follow IEC 62443-3-3. The check sentences and the weights from 1 to 3 are editorial, written for self assessment. Security levels and requirement enhancements are not reproduced, so use the licensed standard for those. Ten operational practices (incident response and physical security) are added as a separate group because 62443-3-3 does not cover them.
+Requirement identifiers and titles follow IEC 62443-3-3. The check sentences and the weights from 1 to 3 are editorial, written for self-assessment. Security levels and requirement enhancements are not reproduced, so use the licensed standard for those. Ten operational practices (incident response and physical security) are added as a separate group because 62443-3-3 does not cover them.
 
-The views under other publications are family level cross references. They show where to look in NIST SP 800-82, NERC CIP, CIS Controls and ATT&CK for ICS. They are not a clause by clause mapping and not a statement of compliance. No cross reference for CBK CORF is bundled.
+The views under other publications are family-level cross-references. They show where to look in NIST SP 800-82, NERC CIP, CIS Controls and ATT&CK for ICS. They are not a clause-by-clause mapping and not a statement of compliance. No cross-reference for the CBK Cyber and Operational Resilience Framework is bundled.
 
 A score here is an aid to planning. It is not a certification or an audit opinion.
 
@@ -190,7 +190,7 @@ The suite starts local Modbus and EtherNet/IP responders to test the identity pr
 
 ## Contributing
 
-Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Useful additions: identity probes for more protocols with a test responder for each, pcapng input, further crosswalks checked against the source publication, and vendor specific hardening notes.
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Useful additions: identity probes for more protocols with a test responder for each, further crosswalks checked against the source publication, and vendor-specific hardening notes.
 
 To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
@@ -218,7 +218,7 @@ The [About page](https://siteq8.github.io/ics-iot-ot-hardening/gui/about/) shows
 
 <a href="https://gulfcyber.3li.info/"><img src="gui/about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-أدوات لمن يؤمن أنظمة التحكم الصناعي، تقيس المنشأة على متطلبات IEC 62443-3-3 وتكتب قواعد جدار الحماية لمناطقها وتراجع الحزم الملتقطة من شبكتها.
+أدوات لمن يؤمن أنظمة التحكم الصناعي، تقيس المنشأة على IEC 62443-3-3 وتكتب قواعد جدار الحماية لمناطقها وتراجع الحزم الملتقطة من شبكتها.
 
 الأداة من إعداد [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
 
@@ -226,8 +226,8 @@ The [About page](https://siteq8.github.io/ics-iot-ot-hardening/gui/about/) shows
 
 يتسع كلام الكتاب عن مراقبة المصانع وبروتوكولاتها كلما عرفت الأداة بروتوكولا جديدا أو قاعدة جديدة لقراءة الحزم.
 
-- مناطق المصنع وقنواته مكتوبة قواعد لثلاثة أنواع من جدران الحماية (الفصل 7، أمن الشبكات)
-- مصنع مختلق تحل عليه تمارين المناطق والقنوات، مع تنبيه إلى كل قناة تتجاوز المنطقة المحايدة (الفصل 12، أمن الأنظمة الصناعية وإنترنت الأشياء)
+- قواعد لثلاثة أنواع من جدران الحماية، مكتوبة من مناطق المصنع وقنواته (الفصل 7، أمن الشبكات)
+- مصنع متخيل تحل عليه تمارين المناطق والقنوات، مع تنبيه إلى كل قناة تتجاوز المنطقة المحايدة (الفصل 12، أمن الأنظمة الصناعية وإنترنت الأشياء)
 - جملة فحص واضحة لكل متطلب من متطلبات IEC 62443-3-3، وعددها 51 متطلبا (الفصل 12، أمن الأنظمة الصناعية وإنترنت الأشياء)
 - حزم ملتقطة فيها أوامر كتابة وإيقاف وصلت إلى وحدات التحكم، يتعلم منها المحلل ما يراقبه (الفصل 14، مراقبة الأمن والعمليات الأمنية)
 

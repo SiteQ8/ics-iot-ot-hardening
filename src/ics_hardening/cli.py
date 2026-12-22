@@ -18,7 +18,7 @@ except ImportError:  # rich is optional; plain text output is used without it
     console = None
 
 STANDARDS = {
-    "iec62443": "ISA/IEC 62443-3-3, system security requirements",
+    "iec62443": "IEC 62443-3-3, system security requirements",
     "nist800-82": "NIST SP 800-82 Rev. 3, guide to OT security",
     "nerc-cip": "NERC CIP, critical infrastructure protection",
     "mitre-ics": "MITRE ATT&CK for ICS",
@@ -63,10 +63,6 @@ def write(path, text):
     say(f"Wrote {target}")
 
 
-def pct(value):
-    return "n/a" if value is None else f"{value:.0f}%"
-
-
 def read_doc(path):
     text = Path(path).read_text(encoding="utf-8")
     if str(path).lower().endswith((".yml", ".yaml")):
@@ -93,9 +89,9 @@ def main():
     """Hardening toolkit for industrial control systems.
 
     \b
-    assess     score a self assessment against IEC 62443-3-3
+    assess     score a self-assessment against IEC 62443-3-3
     network    draft a Purdue zone plan and generate firewall rules
-    assets     identify control system devices with read only probes
+    assets     identify control system devices with read-only probes
     harden     turn assessment gaps into a work list
     report     render an assessment result as HTML or Markdown
     protocols  security reference for common industrial protocols
@@ -111,7 +107,7 @@ def main():
     "--fail-under", type=click.FloatRange(0, 100), help="Exit with status 1 if the score is below this value."
 )
 def assess(answers, init_path, output, fmt, fail_under):
-    """Score a self assessment.
+    """Score a self-assessment.
 
     Start with --init to get a file listing every control, mark each one as
     met, partial, unmet or na, then run again with --answers.
@@ -139,11 +135,11 @@ def assess(answers, init_path, output, fmt, fail_under):
     table(
         f"Assessment of {site or 'unnamed site'}",
         ["Group", "Name", "Score"],
-        [(g["id"], g["name"], pct(g["score"])) for g in result["groups"]],
+        [(g["id"], g["name"], report_mod.pct(g["score"])) for g in result["groups"]],
     )
     c = result["counts"]
     say(
-        f"Overall {pct(result['score'])}: {c['met']} met, {c['partial']} partial, {c['unmet']} not met, "
+        f"Overall {report_mod.pct(result['score'])}: {c['met']} met, {c['partial']} partial, {c['unmet']} not met, "
         f"{c['na']} not applicable, {c['not_assessed']} not assessed",
         style="bold",
     )
@@ -175,7 +171,7 @@ def assess(answers, init_path, output, fmt, fail_under):
     "--output", "-o", type=click.Path(dir_okay=False), help="Write the rules to this file instead of the terminal."
 )
 def network(cidr, zones, fmt, output):
-    """Draft a zone plan and generate default deny firewall rules."""
+    """Draft a zone plan and generate default-deny firewall rules."""
     plan = resolve_plan(cidr, zones)
     if plan is None:
         fail("Give a base network with --cidr or a zones file with --zones.")
@@ -263,7 +259,7 @@ def with_scan_options(func):
 @click.option("--no-identify", is_flag=True, help="Only check which ports are open; send no identity requests.")
 @with_scan_options
 def assets(cidr, protocols, no_identify, confirm, allow_public, timeout, workers, output):
-    """Identify control system devices with read only probes.
+    """Identify control system devices with read-only probes.
 
     Opens TCP connections on industrial ports and, where a protocol defines
     an identity query (Modbus, EtherNet/IP), asks for it. Nothing is written
@@ -387,7 +383,7 @@ def scan(target, scan_type, protocol, confirm, allow_public, timeout, workers, o
 def comply(standard, input_file, output):
     """View an assessment under the families of another publication.
 
-    The cross references are at family level. They point to where to look,
+    The cross-references are at family level. They point to where to look,
     they are not a statement of compliance.
     """
     try:
@@ -397,12 +393,12 @@ def comply(standard, input_file, output):
     view = assess_mod.crosswalk(assess_mod.score(parsed, site), standard)
     if not view["rows"]:
         if not catalog.controls()["crosswalk"]["standards"][standard]["map"]:
-            fail(f"No cross reference for {view['name']} is bundled with this release.")
+            fail(f"No cross-reference for {view['name']} is bundled with this release.")
         fail("Nothing has been assessed yet, so there is nothing to show.")
     table(
         STANDARDS[standard],
         [view["label"], "Derived from", "Score"],
-        [(r["family"], ", ".join(r["from"]), pct(r["score"])) for r in view["rows"]],
+        [(r["family"], ", ".join(r["from"]), report_mod.pct(r["score"])) for r in view["rows"]],
     )
     say(catalog.controls()["crosswalk"]["notice"])
     if output:
@@ -428,7 +424,7 @@ def monitor(pcap, interface, duration, cidr, zones, output):
     """Review control network traffic.
 
     Listens only. Reports write, restart, stop and download operations,
-    plain text administration protocols and, with a zone plan, flows that
+    plain-text administration protocols and, with a zone plan, flows that
     cross zones without an allowed conduit.
     """
     if bool(pcap) == bool(interface):
@@ -458,7 +454,7 @@ def monitor(pcap, interface, duration, cidr, zones, output):
             [(f["severity"], f["text"], f["count"]) for f in review["findings"]],
         )
     else:
-        say("No tracked operations, plain text protocols or zone violations in this capture.")
+        say("No tracked operations, plain-text protocols or zone violations in this capture.")
     if output:
         write(output, json.dumps(review, indent=2) + "\n")
 

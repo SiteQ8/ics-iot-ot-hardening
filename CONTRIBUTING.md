@@ -25,7 +25,7 @@ Node 18 or later is needed for the tests that run the dashboard's JavaScript. Wi
 - If you edit the catalogue in `src/ics_hardening/data/`, copy it to `gui/data/`. A test compares the two byte for byte.
 - The dashboard loads nothing from other hosts. Keep it that way so it works on isolated networks.
 
-## Safety rules for device facing code
+## Safety rules for device-facing code
 
 These are not negotiable, because the targets are control systems.
 
@@ -34,9 +34,9 @@ These are not negotiable, because the targets are control systems.
 - New scan options default to the slower, quieter behaviour.
 - Sample data uses fictional sites and documentation address ranges. No real organisations.
 
-## Catalogue and cross references
+## Catalogue and cross-references
 
-Requirement titles follow IEC 62443-3-3. Check sentences are written in our own words and are not copied from the standard. If you add or correct a cross reference, cite the clause or table of the source publication in the pull request.
+Requirement titles follow IEC 62443-3-3. Check sentences are written in our own words and are not copied from the standard. If you add or correct a cross-reference, cite the clause or table of the source publication in the pull request.
 
 ## Commits and pull requests
 

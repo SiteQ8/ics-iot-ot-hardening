@@ -1,7 +1,7 @@
 """ICS/IoT/OT Hardening Framework.
 
-Self assessment against IEC 62443-3-3, Purdue zone firewall planning,
-read only asset identification and offline review of control network
+Self-assessment against IEC 62443-3-3, Purdue zone firewall planning,
+read-only asset identification and offline review of control network
 captures.
 """
 

@@ -41,6 +41,8 @@ body{margin:0;background:var(--page);color:var(--ink);font:400 var(--t-md)/1.5 v
 h1,h2,h3{font-family:var(--head);font-weight:600;line-height:1.2;margin:0;text-wrap:balance}
 h1{font-size:var(--t-2xl)}h2{font-size:var(--t-xl)}h3{font-size:var(--t-lg)}
 p{margin:0 0 var(--s3)}p:last-child{margin-bottom:0}
+p,li,td,figcaption,.cc,.gc,.gt,.detail,.what{text-wrap:pretty}
+.nb{white-space:nowrap}
 a{color:inherit;text-underline-offset:3px}
 code,pre,.mono{font-family:var(--code);font-size:var(--t-sm)}
 [hidden]{display:none!important}
@@ -63,9 +65,10 @@ input:disabled,select:disabled{opacity:.6}
 label.check{display:flex;align-items:center;gap:var(--s2);min-height:36px;cursor:pointer}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--ink);margin:0}
 .form{display:grid;gap:var(--s4);grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-items:end}
+.form.wide{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
 .actions{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
 
-/* Sign in */
+/* Sign-in */
 .signin{min-height:100vh;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
 .signin-intro{padding:var(--s7);display:flex;flex-direction:column;justify-content:space-between;gap:var(--s6);background:var(--navy);color:var(--navy-ink);--focus:var(--brand-lit)}
 .signin-intro h1{font-size:44px;line-height:1.1;letter-spacing:-.01em;max-width:22ch;margin-bottom:var(--s4)}
@@ -253,8 +256,8 @@ footer.site{margin-top:var(--s7);padding-top:var(--s4);border-top:1px solid var(
   .alarm:nth-child(-n+2){border-top:0}
   .alarm:last-child:nth-child(odd){grid-column:1/3}
   .level{grid-template-columns:52px minmax(0,1fr);gap:var(--s3)}
-  .level .tally{grid-column:2;text-align:left;display:flex;gap:var(--s3)}
-  .level .tally b{display:inline;font-size:var(--t-sm);font-family:var(--body)}
+  .level .tally{grid-column:2;text-align:left;display:flex;align-items:baseline;gap:var(--s1)}
+  .level .tally b{display:inline;font:600 var(--t-sm)/1.5 var(--body)}
   .level .tally .unit{display:inline}
   .level .tally b::after{content:","}
   .control{grid-template-columns:minmax(0,1fr)}
@@ -265,12 +268,17 @@ footer.site{margin-top:var(--s7);padding-top:var(--s4);border-top:1px solid var(
   .proto{grid-template-columns:minmax(0,1fr);gap:var(--s3)}
   .incident{grid-template-columns:minmax(0,1fr);gap:var(--s1)}
   .btn,input[type=text],input[type=password],input[type=number],select{min-height:44px}
+  .form.wide{grid-template-columns:minmax(0,1fr)}
   /* Tables turn into labelled blocks on a phone */
   table.cards thead{display:none}
   table.cards tr{display:grid;grid-template-columns:minmax(0,1fr);padding:var(--s3) 0;border-bottom:1px solid var(--rule-soft)}
   table.cards tr:last-child{border-bottom:0}
   table.cards td{border:0;padding:1px 0;display:grid;grid-template-columns:104px minmax(0,1fr);gap:var(--s2)}
-  table.cards td::before{content:attr(data-label);color:var(--ink-2)}
+  table.cards td::before{content:attr(data-label);color:var(--ink-2);font-family:var(--body);font-size:var(--t-sm)}
+  table.cards td.act{justify-items:start}
+  table.cards .sev{white-space:normal;align-items:flex-start}
+  table.cards .sev svg{margin-top:4px}
+  table.cards .chip{display:inline-block}
   table.cards td.num{text-align:left}
   table.cards td.lead{display:block;font-weight:600;font-size:var(--t-md)}
   table.cards td.lead::before{content:none}
@@ -320,7 +328,7 @@ footer.site{margin-top:var(--s7);padding-top:var(--s4);border-top:1px solid var(
   .mapwrap{margin-bottom:var(--s4)}
 }
 
-/* Sign in photograph and the hand written notes on the map */
+/* The photograph on the sign-in page and the handwritten notes on the map */
 .hero-photo{margin:calc(var(--s7) * -1) calc(var(--s7) * -1) 0;position:relative}
 .hero-photo img{display:block;width:100%;height:min(42svh,420px);object-fit:cover;object-position:50% 45%}
 .hero-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,26,38,.55) 0,rgba(16,26,38,0) 28%,rgba(16,26,38,0) 55%,var(--navy) 100%);pointer-events:none}

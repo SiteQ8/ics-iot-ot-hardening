@@ -95,7 +95,7 @@
   },
   {
    "id": "PLC-003",
-   "name": "Gas compressor controller",
+   "name": "Backwash blower controller",
    "type": "PLC",
    "vendor": "Schneider M580",
    "level": "L1",
@@ -305,7 +305,7 @@
    "id": "RTR-001",
    "name": "Industrial router",
    "type": "Router",
-   "vendor": "Cisco IE-4010",
+   "vendor": "Cisco IR1101",
    "level": "DMZ",
    "protocol": "SNMP",
    "port": 161,
@@ -332,14 +332,14 @@
   {
    "time": "2026-03-09 14:23",
    "severity": "critical",
-   "title": "Unauthorised Modbus write to PLC-003",
+   "title": "Unauthorised Modbus write attempt on PLC-003",
    "detail": "Function code 6 (write single register) from 10.100.10.57, a host in the enterprise zone that is not an approved master. Dropped at the zone firewall."
   },
   {
    "time": "2026-03-08 09:15",
    "severity": "critical",
-   "title": "Repeated authentication failures on PLC-001",
-   "detail": "Multiple failed protected access attempts on 10.100.60.22 from EWS-001. Account locked after five attempts."
+   "title": "Repeated login failures on HMI-002",
+   "detail": "Failed logins to the operator station at 10.100.50.12 from EWS-001. The account was locked after five attempts."
   },
   {
    "time": "2026-03-07 22:41",
@@ -351,7 +351,7 @@
    "time": "2026-03-07 11:02",
    "severity": "high",
    "title": "Port scan from the enterprise zone",
-   "detail": "SYN scan of ports 502, 2404, 44818 and 47808 from 10.100.10.50 against 10.100.60.0/24."
+   "detail": "SYN scan of ports 102, 502, 2404 and 44818 from 10.100.10.50 against 10.100.60.0/24."
   },
   {
    "time": "2026-03-06 16:30",
@@ -381,7 +381,7 @@
    "time": "2026-03-04 07:30",
    "severity": "high",
    "title": "Remote session to the jump host without a second factor",
-   "detail": "VPN session to the OT jump host from an unrecognised external address. Multi factor authentication was not enforced."
+   "detail": "VPN session to the OT jump host from an unrecognised external address. Multi-factor authentication was not enforced."
   },
   {
    "time": "2026-03-03 15:18",
@@ -472,7 +472,7 @@
     [
      "X1 P1",
      "up",
-     "1 Gbit/s",
+     "100 Mbit/s",
      2
     ],
     [
@@ -508,7 +508,7 @@
     [
      "Port 3",
      "up",
-     "1 Gbit/s",
+     "100 Mbit/s",
      0
     ],
     [

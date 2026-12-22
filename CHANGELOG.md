@@ -9,6 +9,11 @@
 - `templates/` listed policies, procedures and firewall files that were never in the repository. The three pages are now outlines that stand on their own, and the firewall page gives the commands that write the rules.
 - `docs/framework.md` points to version 2.0 of the NIST Cybersecurity Framework and to the 2018 edition of the OWASP IoT list. `docs/gcc.md` lists the control system standard of Qatar.
 - `scripts/setup.sh` no longer mentions files that do not exist.
+- The sample runs of Discovery and Scanner answer only for the range and the ports you typed, and a device that is offline stays silent. They used to list the whole plant.
+- The time limit and the number of hosts in Settings go into the commands that the dashboard writes. Two settings that did nothing are gone.
+- The terminal and the HTML report round a score as the dashboard does. 62.5 was 62 in one and 63 in the other.
+- `docs/kuwait.md` lists the Cyber and Operational Resilience Framework of the Central Bank of Kuwait, which took the place of the framework of 2020.
+- On a phone the inventory shows the whole finding.
 
 ## [3.1.0] - 2026-12-20
 
@@ -16,7 +21,7 @@
 - Capture review in the dashboard: choose a pcap or pcapng file on the Incidents page and it is analysed in the browser against your zone plan. Nothing is uploaded.
 - Editable zone plan on the Network page: add and remove conduits, see the plan reviewed as you change it, and export a zones file for `ics-harden network --zones`.
 - Work list download on the Assessment page, the same Markdown that `ics-harden harden` writes.
-- A picture and hand written notes on the sign in page. The picture is an illustration, not a real site.
+- A picture and handwritten notes on the sign-in page. The picture is an illustration, not a real site.
 - Tests that hold the browser's capture review, plan review, zones file and work list to the Python output.
 
 ### Changed
@@ -31,15 +36,15 @@
 The command line tools now do the work they describe, and the dashboard was rebuilt around them.
 
 ### Added
-- `ics-harden assess`: weighted self assessment against the 51 system requirements of IEC 62443-3-3 plus 10 operational practices. `--init` writes an answers file, `--fail-under` sets the exit status.
+- `ics-harden assess`: weighted self-assessment against the 51 system requirements of IEC 62443-3-3 plus 10 operational practices. `--init` writes an answers file, `--fail-under` sets the exit status.
 - `ics-harden network`: zone plan review and firewall rules for iptables, nftables and Cisco ASA, from the default Purdue plan or a zones file.
-- `ics-harden assets` and `ics-scan`: read only identification with Modbus device identification, EtherNet/IP ListIdentity and an ISO transport check. Scans ask for confirmation and refuse public ranges by default.
-- `ics-monitor`: review of pcap files or a live interface for Modbus, S7comm and DNP3 control operations, plain text protocols and zone violations.
+- `ics-harden assets` and `ics-scan`: read-only identification with Modbus device identification, EtherNet/IP ListIdentity and an ISO transport check. Scans ask for confirmation and refuse public ranges by default.
+- `ics-monitor`: review of pcap files or a live interface for Modbus, S7comm and DNP3 control operations, plain-text protocols and zone violations.
 - `ics-comply`: the assessment viewed under NIST SP 800-53 families, NERC CIP standards, CIS Controls and ATT&CK for ICS tactics.
 - `ics-harden report`, `harden` and `protocols`.
 - Example answers, zones file and a synthetic capture under `examples/`.
-- Dashboard: live assessment scoring, firewall rules identical to the command line output, loading of assessment, inventory and traffic review files, CSV export, settings that persist, a read only analyst role, a night shift theme and a phone layout.
-- Plant map on the overview and the sign in page: devices by Purdue level, the allowed conduits with traffic moving along them, and an attempt from the enterprise network shown dropped at the DMZ.
+- Dashboard: live assessment scoring, firewall rules identical to the command line output, loading of assessment, inventory and traffic review files, CSV export, settings that persist, a read-only analyst role, a night shift theme and a phone layout.
+- Plant map on the overview and the sign-in page: devices by Purdue level, the allowed conduits with traffic moving along them, and an attempt from the enterprise network shown dropped at the DMZ.
 - Largest gaps panel on the overview, taken from the assessment.
 - New emblem and visual identity. Typefaces are bundled, so the dashboard makes no external requests.
 - Tests for every module, including parity checks between the Python and the dashboard JavaScript.

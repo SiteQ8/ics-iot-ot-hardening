@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ICS/IoT/OT Hardening Framework</title>
-<meta name="description" content="Self assessment against IEC 62443-3-3, Purdue zone firewall rules, device inventory and traffic findings for industrial control systems.">
+<meta name="description" content="Self-assessment against IEC 62443-3-3, Purdue zone firewall rules, device inventory and traffic findings for industrial control systems.">
 <meta name="theme-color" content="#101a26">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="app.css">
@@ -25,12 +25,12 @@
   <section class="signin-intro">
     <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg><span>ICS/IoT/OT<br>Hardening Framework</span></a>
     <figure class="hero-photo">
-      <img src="img/plant.jpg" srcset="img/plant-960.jpg 960w, img/plant.jpg 1280w" sizes="(max-width: 820px) 100vw, 60vw" width="1280" height="720" alt="An operator in a high visibility jacket walks through the pump hall of a water treatment plant, past rows of blue pipes and valves, in late afternoon light.">
+      <img src="img/plant.jpg" srcset="img/plant-960.jpg 960w, img/plant.jpg 1280w" sizes="(max-width: 820px) 100vw, 60vw" width="1280" height="720" alt="An operator in a high-visibility jacket walks through the pump hall of a water treatment plant, past rows of blue pipes and valves, in late afternoon light.">
       <figcaption>The evening round in a pump hall. The picture is an illustration and shows no real site.</figcaption>
     </figure>
     <div>
       <h1>See the plant the way an attacker would, then close the paths.</h1>
-      <p>Score a control system against IEC 62443-3-3, draft firewall rules for its Purdue zones, and review your own scans and captures for the writes, stops and restarts that matter.</p>
+      <p>Score a control system against <span class="nb">IEC 62443-3-3</span>, draft firewall rules for its Purdue zones, and review your own scans and captures for the writes, stops and restarts that matter.</p>
     </div>
     <figure class="hero-map">
       <div id="hero-map"></div>
@@ -52,10 +52,10 @@
       <button class="btn" type="submit">Sign in</button>
     </form>
     <div class="demo-accounts">
-      <p class="small quiet">This is a static page. The sign in shows the two roles and protects nothing.</p>
+      <p class="small quiet">This is a static page. The sign-in shows the two roles and protects nothing.</p>
       <div class="actions">
         <button class="btn line" type="button" data-demo="admin">Enter as admin</button>
-        <button class="btn line" type="button" data-demo="analyst">Enter as analyst, read only</button>
+        <button class="btn line" type="button" data-demo="analyst">Enter as analyst, read-only</button>
       </div>
     </div>
   </section>
@@ -103,7 +103,7 @@
   <div class="sq-in">
     <img src="about/mark.svg" width="52" height="52" alt="">
     <h2 id="sq-nh"><span data-l="ar" lang="ar" dir="rtl">تنويه</span><span data-l="en" lang="en" dir="ltr">Disclaimer</span></h2>
-    <p id="sq-np"><span data-l="ar" lang="ar" dir="rtl">هذه الأدوات عمل مستقل لعلي العنزي ولا تمثل أي جهة، والمصنع المعروض هنا وأجهزته وحوادثه مختلقة، والدرجة تعين على التخطيط وليست شهادة امتثال، ولا تفحص إلا شبكة تملكها أو معك إذن مكتوب بفحصها، وأخبر مسؤولي التشغيل قبل أن تبدأ.</span><span data-l="en" lang="en" dir="ltr">These tools are independent work by Ali AlEnezi and speak for no organisation. The plant shown here, its devices and its incidents are made up. The score helps with planning and is not a certificate. Scan only a network you own or have written permission to test, and tell its operators before you start.</span></p>
+    <p id="sq-np"><span data-l="ar" lang="ar" dir="rtl">هذه الأدوات عمل مستقل لعلي العنزي ولا تمثل أي جهة، والمصنع المعروض هنا وأجهزته وحوادثه متخيلة، والدرجة تعين على التخطيط وليست شهادة امتثال، فلا تفحص بها إلا شبكة تملكها أو معك إذن مكتوب بفحصها، وأخبر مسؤولي التشغيل قبل أن تبدأ.</span><span data-l="en" lang="en" dir="ltr">These tools are independent work by Ali AlEnezi and speak for no organisation. The plant shown here, its devices and its incidents are made up. The score helps with planning and is not a certificate. Scan only a network you own or have written permission to test, and tell its operators before you start.</span></p>
     <div class="sq-go">
       <button type="button" class="sq-btn" data-enter autofocus><span data-l="ar" lang="ar" dir="rtl">ابدأ الاستخدام</span><span data-l="en" lang="en" dir="ltr">Continue</span></button>
       <button type="button" class="sq-text" data-tour><span data-l="ar" lang="ar" dir="rtl">جولة في الأداة</span><span data-l="en" lang="en" dir="ltr">Take the tour</span></button>
@@ -116,9 +116,9 @@
   <div class="sq-card">
     <p class="sq-n"></p>
     <div aria-live="polite">
-      <div class="sq-step" data-at="#nav" hidden><h2><span data-l="ar" lang="ar" dir="rtl">أقسام اللوحة</span><span data-l="en" lang="en" dir="ltr">The sections</span></h2><p><span data-l="ar" lang="ar" dir="rtl">أجب عن التقييم أو عدل مناطق الشبكة أو افتح ملف حزم، وكل قسم فيه بيانات المصنع المختلق حتى تضع بياناتك.</span><span data-l="en" lang="en" dir="ltr">Answer the assessment, change the zones or open a capture. Every section shows the sample plant until you load your own data.</span></p></div>
+      <div class="sq-step" data-at="#nav" hidden><h2><span data-l="ar" lang="ar" dir="rtl">أقسام اللوحة</span><span data-l="en" lang="en" dir="ltr">The sections</span></h2><p><span data-l="ar" lang="ar" dir="rtl">أجب عن أسئلة التقييم أو عدل مناطق الشبكة أو افتح ملف حزم، وفي كل قسم بيانات المصنع المتخيل حتى تضع بياناتك.</span><span data-l="en" lang="en" dir="ltr">Answer the assessment, change the zones or open a capture. Every section shows the sample plant until you load your own data.</span></p></div>
       <div class="sq-step" data-at=".alarms" hidden><h2><span data-l="ar" lang="ar" dir="rtl">ما يحتاج إلى انتباه</span><span data-l="en" lang="en" dir="ltr">What needs attention</span></h2><p><span data-l="ar" lang="ar" dir="rtl">الحوادث بحسب أولويتها ودرجة التقييم وعدد الأجهزة، واللون الرمادي يعني أن الوضع طبيعي.</span><span data-l="en" lang="en" dir="ltr">Incidents by priority, the score of the assessment and the number of devices. Grey means normal.</span></p></div>
-      <div class="sq-step" data-at=".mapwrap" hidden><h2><span data-l="ar" lang="ar" dir="rtl">خريطة المصنع</span><span data-l="en" lang="en" dir="ltr">The plant map</span></h2><p><span data-l="ar" lang="ar" dir="rtl">الأجهزة مرتبة بمستويات نموذج بيردو، وعلى اليمين الاتصالات المسموح بها، والإطار البرتقالي جهاز فيه ما يعالج.</span><span data-l="en" lang="en" dir="ltr">Devices by Purdue level, with the allowed conduits on the right. An orange frame is a device with something to fix.</span></p></div>
+      <div class="sq-step" data-at=".mapwrap" hidden><h2><span data-l="ar" lang="ar" dir="rtl">خريطة المصنع</span><span data-l="en" lang="en" dir="ltr">The plant map</span></h2><p><span data-l="ar" lang="ar" dir="rtl">الأجهزة مرتبة بمستويات نموذج بيردو، وعلى اليمين الاتصالات المسموح بها، والإطار البرتقالي لجهاز فيه ما يعالج.</span><span data-l="en" lang="en" dir="ltr">Devices by Purdue level, with the allowed conduits on the right. An orange frame is a device with something to fix.</span></p></div>
       <div class="sq-step" data-at="#view .cols.even .panel + .panel" hidden><h2><span data-l="ar" lang="ar" dir="rtl">أكبر الفجوات</span><span data-l="en" lang="en" dir="ltr">The largest gaps</span></h2><p><span data-l="ar" lang="ar" dir="rtl">المتطلبات الأثقل وزنا التي لم تستوف، ومع كل منها ما تتحقق منه في الموقع.</span><span data-l="en" lang="en" dir="ltr">The requirements with the most weight that are not met, each with the sentence to check on site.</span></p></div>
       <div class="sq-step" data-at="#load" hidden><h2><span data-l="ar" lang="ar" dir="rtl">نتائجك أنت</span><span data-l="en" lang="en" dir="ltr">Your own results</span></h2><p><span data-l="ar" lang="ar" dir="rtl">افتح الملف الذي تكتبه أوامر ics-harden وics-monitor فيحل محل بيانات العينة.</span><span data-l="en" lang="en" dir="ltr">Open a file written by ics-harden or ics-monitor and it takes the place of the sample.</span></p></div>
     </div>
