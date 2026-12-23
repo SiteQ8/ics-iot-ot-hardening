@@ -3,9 +3,10 @@
 ## [Unreleased]
 
 ### Added
-- An About page, a note on the first visit and a short tour of the dashboard.
+- A page about the tools with a film of the dashboard at work. The seven zones of the sample plant are drawn on it with the ten rules between them, and the packets of the sample capture are held against those rules. A note on the first visit and a short tour of the dashboard.
 
 ### Changed
+- In the dark theme a critical condition is a full red with white text, as in the light one.
 - `templates/` listed policies, procedures and firewall files that were never in the repository. The three pages are now outlines that stand on their own, and the firewall page gives the commands that write the rules.
 - `docs/framework.md` points to version 2.0 of the NIST Cybersecurity Framework and to the 2018 edition of the OWASP IoT list. `docs/gcc.md` lists the control system standard of Qatar.
 - `scripts/setup.sh` no longer mentions files that do not exist.

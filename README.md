@@ -1,13 +1,12 @@
-<!-- logo -->
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="gui/about/logo-dark.svg">
-    <img src="gui/about/logo.svg" height="84" alt="ICS/IoT/OT Hardening Framework">
-  </picture>
-</p>
-<!-- /logo -->
+# <img src="gui/about/mark.svg" width="36" height="36" alt="" align="center"> ICS/IoT/OT Hardening Framework
 
-# ICS/IoT/OT Hardening Framework
+<!-- film -->
+![Eleven seconds of the dashboard: a line from the office network to the controllers is added to the plan, the review says that it bypasses the DMZ, it is taken out, and the firewall rules of the plan are read](gui/about/flow.gif)
+
+Score your plant against IEC 62443 and take away the firewall rules for its zones.
+
+**[Open it](https://siteq8.github.io/ics-iot-ot-hardening/gui/)** | [How it works](https://siteq8.github.io/ics-iot-ot-hardening/gui/about/) | [بالعربية](#بالعربية)
+<!-- /film -->
 
 [![MIT licence](https://img.shields.io/badge/licence-MIT-16202b.svg)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/SiteQ8/ics-iot-ot-hardening?color=1d5fbf&label=release)](https://github.com/SiteQ8/ics-iot-ot-hardening/releases)
@@ -17,18 +16,14 @@ A toolkit for people who secure industrial control systems. It scores a plant ag
 
 There are two parts. The command line tools do the work on your network. The dashboard is a static page that runs offline, where you fill in the assessment and read the results.
 
-**[Open the dashboard](https://siteq8.github.io/ics-iot-ot-hardening/gui/)** and enter with one of its two buttons, or sign in as `admin` / `ICS@Secure2025`, or as `analyst` / `OT@View2025` for the read-only role.
-
-![Sign-in page with the plant map](docs/screenshots/signin.png)
-
-![Overview: incidents by priority, the plant map and the assessment score](docs/screenshots/overview.png)
+Enter the dashboard with one of its two buttons, or sign in as `admin` / `ICS@Secure2025`, or as `analyst` / `OT@View2025` for the read-only role.
 
 ## What it does
 
 | Task | Command | What you get |
 |---|---|---|
 | Self-assessment | `ics-harden assess` | A weighted score across the 51 system requirements of IEC 62443-3-3 and 10 operational practices, with the gaps ranked |
-| Zone firewall rules | `ics-harden network` | A seven zone Purdue plan with an industrial DMZ, rendered as iptables, nftables or Cisco ASA rules that drop and log by default |
+| Zone firewall rules | `ics-harden network` | A seven-zone Purdue plan with an industrial DMZ, rendered as iptables, nftables or Cisco ASA rules that drop and log by default |
 | Device identification | `ics-harden assets`, `ics-scan` | Hosts answering on industrial ports, with vendor and model where Modbus or EtherNet/IP offer an identity query |
 | Traffic review | `ics-monitor` | Modbus writes, S7 stops and downloads, DNP3 operates and restarts, plain-text administration protocols, and flows the zone plan does not allow |
 | Views by publication | `ics-comply` | The same assessment regrouped under NIST SP 800-53 families, NERC CIP standards, CIS Controls or ATT&CK for ICS tactics |
@@ -162,14 +157,14 @@ A score here is an aid to planning. It is not a certification or an audit opinio
 ## Repository layout
 
 ```
-src/ics_hardening/    Python package: assess, firewall, discover, traffic, report, cli
-src/ics_hardening/data/  Control catalogue and protocol reference (JSON)
-gui/                  Dashboard, served by GitHub Pages from the main branch under /gui/
-examples/             Sample answers, zones file and synthetic capture
-tests/                Test suite, including Python and JavaScript parity checks
-scripts/, monitor/, tools/asset-discovery/   Earlier standalone scripts
-templates/            Outlines for policies and procedures, and how to write the firewall rules
-docs/                 Implementation guides, Kuwait and GCC references
+src/ics_hardening/                          Python package: assess, firewall, discover, traffic, report, cli
+src/ics_hardening/data/                     Control catalogue and protocol reference (JSON)
+gui/                                        Dashboard, served by GitHub Pages from the main branch under /gui/
+examples/                                   Sample answers, zones file and synthetic capture
+tests/                                      Test suite, including Python and JavaScript parity checks
+scripts/, monitor/, tools/asset-discovery/  Earlier standalone scripts
+templates/                                  Outlines for policies and procedures, and how to write the firewall rules
+docs/                                       Implementation guides, Kuwait and GCC references
 ```
 
 The standalone scripts under `scripts/` are older than the package and have their own dependencies (`pip install -e ".[scripts]"`). They are kept for reference and are not covered by the test suite. Read a script before running it. The Windows and Linux hardening scripts change system settings.
@@ -195,43 +190,31 @@ Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Useful additi
 To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 <!-- about -->
-## The author and the book
+## In my textbook
 
-<a href="https://cyberingulf.3li.info/"><img src="gui/about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
+<a href="https://cyberingulf.3li.info/"><img src="gui/about/books-en.webp" width="280" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-ICS/IoT/OT Hardening Framework is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
+The exercise on zones and conduits in my textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/), is solved on the made-up plant that comes with the tool, in the chapter on operational technology. In the chapter on security operations, the same capture teaches an analyst what to watch for.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). The book’s pages on monitoring and on industrial protocols grow whenever the tool learns a new protocol or a new rule for reading captures. It adds:
-
-- The zones and conduits of a plant written as rules for three kinds of firewall (chapter 8, Network and Cloud Security, Residency and Sovereignty)
-- A made-up plant for the exercise on zones and conduits, with a warning for every conduit that goes around the DMZ (chapter 14, Critical Infrastructure and Operational Technology)
-- A plain sentence to check on site for each of the 51 requirements of IEC 62443-3-3 (chapter 14, Critical Infrastructure and Operational Technology)
-- A capture with writes and stops sent to controllers, from which an analyst learns what to watch for (chapter 19, Security Operations, Threat Intelligence and Incident Response)
-
-The [About page](https://siteq8.github.io/ics-iot-ot-hardening/gui/about/) shows where each of these lands in the book.
+ICS/IoT/OT Hardening Framework is the work of [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait. [My other tools](https://github.3li.info/)
 
 <br clear="both">
 
 <div dir="rtl">
 
-## عن الأداة والكتاب
+## بالعربية
 
-<a href="https://gulfcyber.3li.info/"><img src="gui/about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+<!-- film-ar -->
+قس منشأتك على IEC 62443 وخذ قواعد جدار الحماية لمناطقها.
 
-أدوات لمن يؤمن أنظمة التحكم الصناعي، تقيس المنشأة على IEC 62443-3-3 وتكتب قواعد جدار الحماية لمناطقها وتراجع الحزم الملتقطة من شبكتها.
+**[افتحها](https://siteq8.github.io/ics-iot-ot-hardening/gui/)** | [شرحها](https://siteq8.github.io/ics-iot-ot-hardening/gui/about/ar/)
+<!-- /film-ar -->
 
-الأداة من إعداد [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+<a href="https://gulfcyber.3li.info/"><img src="gui/about/books-ar.webp" width="280" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+تمرين المناطق والقنوات في فصل الأنظمة الصناعية من كتابي [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/) يحل على المصنع المتخيل المرفق بالأداة، ومن الملف الملتقط نفسه يتعلم المحلل في فصل العمليات الأمنية ما يراقبه.
 
-يتسع كلام الكتاب عن مراقبة المصانع وبروتوكولاتها كلما عرفت الأداة بروتوكولا جديدا أو قاعدة جديدة لقراءة الحزم.
-
-- قواعد لثلاثة أنواع من جدران الحماية، مكتوبة من مناطق المصنع وقنواته (الفصل 7، أمن الشبكات)
-- مصنع متخيل تحل عليه تمارين المناطق والقنوات، مع تنبيه إلى كل قناة تتجاوز المنطقة المحايدة (الفصل 12، أمن الأنظمة الصناعية وإنترنت الأشياء)
-- جملة فحص واضحة لكل متطلب من متطلبات IEC 62443-3-3، وعددها 51 متطلبا (الفصل 12، أمن الأنظمة الصناعية وإنترنت الأشياء)
-- حزم ملتقطة فيها أوامر كتابة وإيقاف وصلت إلى وحدات التحكم، يتعلم منها المحلل ما يراقبه (الفصل 14، مراقبة الأمن والعمليات الأمنية)
-
-في [صفحة عن الأداة](https://siteq8.github.io/ics-iot-ot-hardening/gui/about/ar/) موضع كل إضافة من فصول الكتاب.
+&rlm;ICS/IoT/OT Hardening Framework من عمل [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات في الكويت، و[هذه بقية أدواتي](https://github.3li.info/ar/).
 
 <br clear="both">
 
