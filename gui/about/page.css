@@ -222,8 +222,10 @@ dialog.note button{margin-top:20px;min-height:46px;padding:0 22px;border:0;backg
   .anat>span>small{max-width:none;padding:0;font-size:15px;justify-self:end;text-align:end}
   [lang=ar] .anat>span>small{text-align:right}
 }
+/* between a phone and a desk the words of a wide drawing would come out too small, so the drawing for the phone stands there at its own size */
+@media (min-width:641px) and (max-width:960px){:root svg.desk:has(+svg.phone){display:none}:root svg.desk+svg.phone{display:block;max-width:460px}}
 @media (max-width:430px){.bar.long .by{display:none}}
-@media (max-width:389px){.bar .by{display:none}.bar>.wrap{gap:0 10px}.bar nav{gap:0 12px}.bar .go{padding:0 12px}}
+@media (max-width:389px){.bar .by{display:none}.bar>.wrap{gap:0 10px}.bar nav{gap:0 12px}.bar .go{padding:0 12px}.bar.long>.wrap{font-size:14px}}
 @media print{.bar nav,.film,.cmd button{display:none}html{background:#fff;color:#000}}
 /* == sheet == a drawing with its frame, its zones and its title block */
 .f-sheet{padding:clamp(8px,1.3vw,20px)}
